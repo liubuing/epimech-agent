@@ -1,0 +1,9 @@
+cff-version: 1.2.0
+message: "If you use this software, please cite it using these metadata."
+title: "EpiMech-Agent: a local-first multi-domain public-health agent"
+version: 0.2.0
+date-released: 2026-12-18
+license: MIT
+authors:
+  - name: "EpiMech contributors"
+repository-code: "https://github.com/liubuing/epimech-agent"

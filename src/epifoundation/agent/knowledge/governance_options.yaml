@@ -1,0 +1,351 @@
+schema_version: "1.0"
+description: "高层治理与生物防治选项知识库；不包含操作协议、释放方案或自动执行授权。"
+safety_boundary: "advisory_only"
+options:
+  - option_id: human.surveillance
+    title: "监测与预警"
+    category: surveillance
+    domains: [human]
+    keywords: [监测, 预警, 哨点, surveillance, monitoring]
+    risk_level: low
+    approval_required: false
+    bio_related: false
+    evidence_level: moderate
+    evidence_basis: "公共卫生监测与预警 guidance"
+    cost: medium
+    feasibility: high
+    controllability: high
+    mechanism: "整合病例、症候群、事件与哨点信息，形成信号核验、分级预警和报告流程。"
+    applicability: ["人类新发传染病", "散发或聚集性信号", "数据质量可审计的场景"]
+    contraindications: ["不能替代临床诊断或实验室确认", "避免只依赖单一数据源", "须保护个人隐私"]
+    monitoring: ["数据完整性与及时性", "误报和漏报", "报告延迟", "隐私与数据访问审计"]
+    review_triggers: ["异常信号增加", "病例定义变化", "数据源中断", "隐私或法规变化"]
+    rollback: ["恢复既有报告流程", "修正阈值和误报", "暂停不可靠数据源并记录原因"]
+    evidence_ids: ["kb:governance_options:v1#human.surveillance"]
+
+  - option_id: human.detection
+    title: "检测与诊断能力"
+    category: detection
+    domains: [human]
+    keywords: [检测, 诊断, 筛查, testing, diagnostic]
+    risk_level: medium
+    approval_required: true
+    bio_related: false
+    evidence_level: moderate
+    evidence_basis: "诊断路径与公共卫生检测 guidance"
+    cost: medium
+    feasibility: high
+    controllability: medium
+    mechanism: "在合规实验室与临床路径中评估检测可及性、质量保证、周转时间和结果报告。"
+    applicability: ["疑似病例评估", "医疗机构与哨点实验室", "需要确认暴发的场景"]
+    contraindications: ["检测结果需结合临床与流行病学解释", "避免不必要检测", "须遵守生物安全与隐私要求"]
+    monitoring: ["检测可及性", "周转时间", "阳性预测值与质量控制", "结果报告完整性"]
+    review_triggers: ["病例定义或检测策略变化", "供应中断", "质量指标下降", "新证据出现"]
+    rollback: ["恢复既有检测路径", "暂停不合格检测服务", "由授权负责人调整检测策略"]
+    evidence_ids: ["kb:governance_options:v1#human.detection"]
+
+  - option_id: human.isolation
+    title: "隔离与接触管理"
+    category: isolation
+    domains: [human]
+    keywords: [隔离, 检疫, isolation, quarantine]
+    risk_level: high
+    approval_required: true
+    bio_related: false
+    evidence_level: moderate
+    evidence_basis: "公共卫生隔离与伦理 guidance"
+    cost: high
+    feasibility: medium
+    controllability: medium
+    mechanism: "评估隔离、接触管理与支持服务的组合，明确适用条件、期限、申诉和退出标准。"
+    applicability: ["有明确传播风险的病例或接触者", "具备支持与监测能力的场景"]
+    contraindications: ["需符合适用法律与伦理审查", "避免污名化和过度限制", "须提供基本生活与医疗支持"]
+    monitoring: ["依从性", "传播信号", "心理健康与社会影响", "申诉与例外事件"]
+    review_triggers: ["证据或病例定义变化", "支持能力不足", "歧视或申诉事件", "风险水平变化"]
+    rollback: ["由授权负责人调整或解除限制", "恢复支持服务", "记录决定并复审"]
+    evidence_ids: ["kb:governance_options:v1#human.isolation"]
+
+  - option_id: human.mask
+    title: "口罩与呼吸防护"
+    category: mask
+    domains: [human]
+    keywords: [口罩, 呼吸防护, mask, respirator]
+    risk_level: high
+    approval_required: true
+    bio_related: false
+    evidence_level: moderate
+    evidence_basis: "呼吸道传染病防护 guidance"
+    cost: low
+    feasibility: high
+    controllability: medium
+    mechanism: "评估不同场景下口罩与呼吸防护的适用性、佩戴支持、供应和沟通要求。"
+    applicability: ["呼吸道传播风险场景", "医疗机构", "高风险聚集环境"]
+    contraindications: ["需考虑年龄、健康状况与可及性", "不能替代其他综合措施", "避免错误佩戴和污名化"]
+    monitoring: ["供应与可及性", "佩戴质量", "不良事件", "不同人群影响"]
+    review_triggers: ["传播方式或风险变化", "供应中断", "人群可及性问题", "新证据出现"]
+    rollback: ["由授权负责人调整使用场景", "恢复常规供应", "记录例外与复审"]
+    evidence_ids: ["kb:governance_options:v1#human.mask"]
+
+  - option_id: human.vaccine
+    title: "疫苗评估与接种治理"
+    category: vaccine
+    domains: [human]
+    keywords: [疫苗, 接种, vaccine, vaccination]
+    risk_level: high
+    approval_required: true
+    bio_related: false
+    evidence_level: moderate
+    evidence_basis: "疫苗政策与免疫规划 guidance"
+    cost: high
+    feasibility: medium
+    controllability: medium
+    mechanism: "评估候选疫苗的证据、适用人群、供应、接种服务、安全监测和公平可及性。"
+    applicability: ["存在适用疫苗或紧急使用评估路径", "具备安全监测与冷链能力"]
+    contraindications: ["须经监管与伦理审查", "必须维持安全监测", "须明确禁忌与沟通路径"]
+    monitoring: ["安全性信号", "有效性", "接种覆盖与公平性", "供应与冷链"]
+    review_triggers: ["安全性信号", "新有效性证据", "供应或监管变化", "人群风险变化"]
+    rollback: ["由监管与授权负责人暂停或调整接种策略", "保留安全监测", "记录并公开复审结论"]
+    evidence_ids: ["kb:governance_options:v1#human.vaccine"]
+
+  - option_id: human.treatment_antibody
+    title: "治疗与抗体选项评估"
+    category: treatment_antibody
+    domains: [human]
+    keywords: [治疗, 抗体, 药物, treatment, therapy, antibody]
+    risk_level: high
+    approval_required: true
+    bio_related: false
+    evidence_level: moderate
+    evidence_basis: "临床指南与治疗评估 guidance"
+    cost: high
+    feasibility: medium
+    controllability: medium
+    mechanism: "汇总治疗与抗体选项的高层证据、适用人群、可及性、安全监测和临床治理要求。"
+    applicability: ["有临床指南或试验证据支持", "具备处方、监测与不良反应管理能力"]
+    contraindications: ["不提供个体处方", "须由临床与监管负责人审批", "避免将观察性结果视为因果结论"]
+    monitoring: ["有效性", "不良事件", "可及性", "指南与监管更新"]
+    review_triggers: ["新试验或指南", "安全性信号", "供应变化", "病原体特征变化"]
+    rollback: ["由临床负责人调整或停止选项", "恢复既有诊疗路径", "记录并复审"]
+    evidence_ids: ["kb:governance_options:v1#human.treatment_antibody"]
+
+  - option_id: human.medical_capacity
+    title: "医疗能力与资源治理"
+    category: medical_capacity
+    domains: [human]
+    keywords: [医疗能力, 床位, 医护, icu, medical capacity, healthcare capacity]
+    risk_level: high
+    approval_required: true
+    bio_related: false
+    evidence_level: moderate
+    evidence_basis: "卫生系统能力与应急治理 guidance"
+    cost: high
+    feasibility: medium
+    controllability: medium
+    mechanism: "评估床位、人员、设备、供应链与转诊机制，形成分层能力规划和公平分配原则。"
+    applicability: ["医疗需求可能超过现有能力", "需要跨机构协调", "资源稀缺场景"]
+    contraindications: ["须遵守劳动、采购与财务法规", "避免挤占关键常规服务", "须有公平分配与申诉机制"]
+    monitoring: ["床位与人员负荷", "供应链", "服务质量", "公平性指标"]
+    review_triggers: ["需求超过阈值", "供应链中断", "人员疲劳", "服务质量下降"]
+    rollback: ["恢复常规能力配置", "调整采购与排班", "由授权负责人记录并复审"]
+    evidence_ids: ["kb:governance_options:v1#human.medical_capacity"]
+
+  - option_id: human.risk_communication
+    title: "风险沟通与公众信息治理"
+    category: risk_communication
+    domains: [human]
+    keywords: [风险沟通, 公众沟通, 通报, risk communication, public communication]
+    risk_level: high
+    approval_required: true
+    bio_related: false
+    evidence_level: moderate
+    evidence_basis: "风险沟通与公众信任 guidance"
+    cost: medium
+    feasibility: high
+    controllability: medium
+    mechanism: "评估风险信息、不确定性、行动建议与反馈机制的发布流程，明确授权和更正机制。"
+    applicability: ["疫情或风险信号需公众知晓", "需要跨部门一致信息", "存在错误信息场景"]
+    contraindications: ["本引擎不自动发布公众建议", "须由授权发言人审批", "避免夸大确定性和污名化"]
+    monitoring: ["信息触达", "公众理解与信任", "错误信息", "意外伤害或恐慌"]
+    review_triggers: ["证据变化", "公众误解", "错误信息扩散", "申诉或伦理问题"]
+    rollback: ["撤回或更正信息", "恢复既有沟通渠道", "由授权负责人记录并复审"]
+    evidence_ids: ["kb:governance_options:v1#human.risk_communication"]
+
+  - option_id: bio.natural_enemy
+    title: "捕食性天敌保护与利用评估"
+    category: natural_enemy
+    domains: [animal, plant]
+    keywords: [天敌, 捕食, natural enemy, predator]
+    pest_groups: [insect, mite, vector, livestock_parasite, general]
+    risk_level: high
+    approval_required: true
+    bio_related: true
+    evidence_level: moderate
+    evidence_basis: "生物防治与综合防治管理 guidance"
+    cost: medium
+    feasibility: medium
+    controllability: medium
+    mechanism: "评估本地天敌的保护、增强与利用可行性，强调靶标鉴定、生态适配和非靶标风险。"
+    applicability: ["存在明确本地天敌关系", "作物或畜禽生态系统中靶标害虫", "可与 IPM 协调"]
+    contraindications: ["不得替代靶标鉴定", "避免外来种未经评估释放", "不得用于直接治疗病毒性疫病"]
+    host_range: ["通常与猎物种群相关", "需本地证据确认", "宿主范围不可仅凭同类推断"]
+    non_target_risk: ["可能影响非靶标节肢动物", "需评估本地食物网", "避免未经评估的引进"]
+    environmental_persistence: ["取决于定殖与生态条件", "需监测种群动态", "可能受气候与栖息地影响"]
+    resistance_risk: ["靶标可能产生行为或生理抗性", "需轮换与监测", "避免单一措施依赖"]
+    ipm_compatible: "conditional"
+    regulatory_requirements: ["遵守生物防治制剂与释放法规", "完成登记或授权审查", "保留评估记录"]
+    quarantine_requirements: ["引进前完成检疫", "评估外来种与入侵风险", "仅使用合规来源"]
+    field_trial_requirements: ["完成小范围受控试验", "设定非靶标监测", "预设暂停与回退标准"]
+    monitoring: ["靶标与天敌种群", "非靶标影响", "定殖与扩散", "IPM 综合指标"]
+    review_triggers: ["非靶标影响", "靶标抗性", "气候或栖息地变化", "法规更新"]
+    rollback: ["暂停释放或增强措施", "恢复本地天敌保护措施", "由授权负责人记录并复审"]
+    evidence_ids: ["kb:governance_options:v1#bio.natural_enemy"]
+
+  - option_id: bio.parasitoid
+    title: "寄生性天敌保护与利用评估"
+    category: parasitoid
+    domains: [animal, plant]
+    keywords: [寄生性天敌, 寄生蜂, parasitoid, parasitic wasp]
+    pest_groups: [insect, livestock_parasite]
+    risk_level: high
+    approval_required: true
+    bio_related: true
+    evidence_level: moderate
+    evidence_basis: "生物防治与综合防治管理 guidance"
+    cost: medium
+    feasibility: medium
+    controllability: medium
+    mechanism: "评估寄生性天敌与靶标寄主关系、保护策略、释放治理和非靶标风险。"
+    applicability: ["植物害虫治理", "畜禽设施中的害虫管理", "存在明确寄生关系", "可与生态调控和监测协调"]
+    contraindications: ["须确认寄主范围", "避免未经评估外来种", "不得提供释放操作参数"]
+    host_range: ["具有寄主特异性或相对窄谱特征", "需本地验证", "关注近缘非靶标"]
+    non_target_risk: ["可能寄生非靶标近缘种", "需评估本地群落", "避免多物种联合未经评估释放"]
+    environmental_persistence: ["取决于寄主与气候", "需监测定殖", "可能季节波动"]
+    resistance_risk: ["靶标防御行为可能变化", "需持续监测", "避免单一依赖"]
+    ipm_compatible: "yes_with_monitoring"
+    regulatory_requirements: ["遵守天敌产品与释放法规", "完成登记或授权审查", "保留来源与评估记录"]
+    quarantine_requirements: ["完成引进检疫", "评估寄生范围与入侵风险", "使用合规繁育来源"]
+    field_trial_requirements: ["受控小区试验", "非靶标寄主监测", "预设停止标准"]
+    monitoring: ["寄生率", "靶标密度", "非靶标寄主", "定殖与季节动态"]
+    review_triggers: ["非靶标寄生", "防效不足", "抗性行为", "法规变化"]
+    rollback: ["暂停释放", "恢复保护与监测", "由授权负责人复审"]
+    evidence_ids: ["kb:governance_options:v1#bio.parasitoid"]
+
+  - option_id: bio.microbial_agent
+    title: "微生物制剂评估"
+    category: microbial_agent
+    domains: [animal, plant]
+    keywords: [微生物制剂, 微生物农药, microbial agent, microbial pesticide]
+    pest_groups: [insect, mite, nematode, plant_pathogen, livestock_parasite, vector]
+    risk_level: high
+    approval_required: true
+    bio_related: true
+    evidence_level: moderate
+    evidence_basis: "注册微生物制剂与综合防治管理 guidance"
+    cost: medium
+    feasibility: medium
+    controllability: medium
+    mechanism: "仅评估已注册或可审查的微生物制剂，比较靶标范围、非靶标风险、环境持留与抗性治理。"
+    applicability: ["存在适用登记产品", "靶标与制剂谱匹配", "具备监测和合规能力"]
+    contraindications: ["仅限高层评估，不提供实验操作或个体化用药指导", "不得使用未经授权产品", "不得回避检疫与登记"]
+    host_range: ["取决于制剂与菌株/病毒谱", "需核对登记标签", "关注非靶标近缘生物"]
+    non_target_risk: ["可能影响非靶标昆虫或微生物", "需评估传粉者与水生生物", "关注人员与动物暴露"]
+    environmental_persistence: ["受温度、湿度与紫外线影响", "需本地监测", "关注残留与再定殖"]
+    resistance_risk: ["靶标可能产生抗性", "需监测并轮换", "避免单一作用机制依赖"]
+    ipm_compatible: "conditional"
+    regulatory_requirements: ["核对产品登记与标签", "遵守农药或兽药法规", "由授权人员审批"]
+    quarantine_requirements: ["完成产品检疫与生物安全审查", "核对进口与运输许可", "保留批次与来源记录"]
+    field_trial_requirements: ["完成当地适用性试验", "评估非靶标与持留", "预设停用与回退标准"]
+    monitoring: ["靶标密度", "非靶标影响", "环境持留", "抗性与产品表现"]
+    review_triggers: ["非靶标事件", "抗性信号", "防效下降", "法规或标签变化"]
+    rollback: ["停用并报告", "恢复既有 IPM 措施", "由授权负责人记录并复审"]
+    evidence_ids: ["kb:governance_options:v1#bio.microbial_agent"]
+
+  - option_id: bio.resistant_variety
+    title: "抗性品种与抗性畜种评估"
+    category: resistant_variety
+    domains: [animal, plant]
+    keywords: [抗性品种, 抗病品种, 抗性畜种, resistant variety, resistant cultivar, resistant livestock]
+    pest_groups: [insect, mite, nematode, plant_pathogen, general]
+    risk_level: high
+    approval_required: true
+    bio_related: true
+    evidence_level: moderate
+    evidence_basis: "抗性育种与抗性治理 guidance"
+    cost: medium
+    feasibility: medium
+    controllability: medium
+    mechanism: "评估抗性作物品种或抗性畜种的当地表现、抗性稳定性、遗传多样性与抗性治理组合。"
+    applicability: ["作物病虫害治理", "具有当地证据的动物抗性资源", "可与生态调控和监测协调"]
+    contraindications: ["不得仅凭单一抗性依据长期依赖", "需评估产量、品质或动物福利", "遵守种子、品种与遗传资源法规"]
+    host_range: ["针对特定靶标或小类", "需当地验证", "关注抗性谱变化"]
+    non_target_risk: ["对非靶标生物直接影响通常较低", "需评估种植制度变化", "关注遗传多样性"]
+    environmental_persistence: ["抗性依赖品种与种植制度", "需监测靶标种群", "关注基因流动与法规"]
+    resistance_risk: ["靶标可能克服抗性", "需抗性监测与轮换", "避免单一品种大面积长期依赖"]
+    ipm_compatible: "yes_with_monitoring"
+    regulatory_requirements: ["遵守品种审定、种畜禽与种子法规", "完成当地登记或备案", "保留试验与来源记录"]
+    quarantine_requirements: ["种子与繁殖材料检疫", "评估遗传材料流动", "遵守植物检疫要求"]
+    field_trial_requirements: ["多地或多季试验", "评估抗性与农艺性状", "预设轮换与退出标准"]
+    monitoring: ["靶标密度与抗性", "产量与品质", "品种面积占比", "非靶标影响"]
+    review_triggers: ["抗性丧失", "农艺性状下降", "靶标种群变化", "法规变化"]
+    rollback: ["调整品种布局", "恢复多样化种植", "由授权负责人复审"]
+    evidence_ids: ["kb:governance_options:v1#bio.resistant_variety"]
+
+  - option_id: bio.ecological_control
+    title: "生态调控与生境管理"
+    category: ecological_control
+    domains: [animal, plant]
+    keywords: [生态调控, 生态控制, ecological control, habitat management]
+    pest_groups: [insect, mite, nematode, plant_pathogen, vector, livestock_parasite, general]
+    risk_level: high
+    approval_required: true
+    bio_related: true
+    evidence_level: moderate
+    evidence_basis: "农业与病媒生态治理 guidance"
+    cost: medium
+    feasibility: medium
+    controllability: medium
+    mechanism: "通过生境、种植制度、卫生与管理措施降低适宜靶标的条件，强调本地评估和持续监测。"
+    applicability: ["靶标与生态驱动因素明确", "具备土地或设施管理权限", "可纳入 IPM"]
+    contraindications: ["避免破坏关键生态功能", "须评估水资源与土地约束", "不得替代必要法定措施"]
+    host_range: ["作用于生态条件而非单一物种", "需评估多物种影响", "本地证据优先"]
+    non_target_risk: ["可能改变非靶标群落", "需评估水文与土壤影响", "关注传粉者与天敌"]
+    environmental_persistence: ["取决于管理持续性", "可能产生长期生态效应", "需监测恢复力"]
+    resistance_risk: ["直接抗性风险较低", "靶标行为可能适应", "仍需综合监测"]
+    ipm_compatible: "yes_with_monitoring"
+    regulatory_requirements: ["遵守土地、水与环境法规", "完成环境与农业审查", "由授权负责人审批"]
+    quarantine_requirements: ["涉及材料流动时完成检疫", "评估入侵物种风险", "遵守生物安全要求"]
+    field_trial_requirements: ["小尺度示范", "评估非靶标与水文影响", "预设停止和恢复标准"]
+    monitoring: ["靶标密度", "非靶标群落", "水文与土壤", "IPM 综合指标"]
+    review_triggers: ["非靶标影响", "防效不足", "环境或水资源变化", "法规变化"]
+    rollback: ["恢复原管理措施", "修复生境", "由授权负责人记录并复审"]
+    evidence_ids: ["kb:governance_options:v1#bio.ecological_control"]
+
+  - option_id: bio.vector_control
+    title: "媒介生物控制评估"
+    category: vector_control
+    domains: [animal, plant, human, general]
+    keywords: [媒介控制, 病媒控制, vector control, mosquito control]
+    pest_groups: [vector, insect]
+    risk_level: high
+    approval_required: true
+    bio_related: true
+    evidence_level: moderate
+    evidence_basis: "病媒生物与综合病媒管理 guidance"
+    cost: medium
+    feasibility: medium
+    controllability: medium
+    mechanism: "评估媒介监测、环境治理、生物与化学措施组合，强调非靶标、抗性和法规约束。"
+    applicability: ["已确认媒介种类与传播风险", "具备监测和协调能力", "可纳入综合病媒管理"]
+    contraindications: ["不得提供超出高层治理范围的病原体或媒介改造方案", "化学措施须遵守登记与安全要求", "避免单一措施依赖"]
+    host_range: ["针对已确认媒介种或种群", "需监测种组成", "关注近缘非靶标种"]
+    non_target_risk: ["可能影响传粉者、水生生物与天敌", "需评估暴露与生态影响", "关注抗性选择压力"]
+    environmental_persistence: ["不同措施差异较大", "需本地监测", "关注重复施用的累积影响"]
+    resistance_risk: ["媒介可能产生抗性", "需轮换与抗性监测", "避免单一作用机制依赖"]
+    ipm_compatible: "yes_with_monitoring"
+    regulatory_requirements: ["遵守病媒控制与农药法规", "完成登记和授权审查", "由公共卫生或植保负责人审批"]
+    quarantine_requirements: ["涉及引进材料时检疫", "评估外来种与生物安全", "遵守运输与储存许可"]
+    field_trial_requirements: ["完成当地效果与安全试验", "评估非靶标和抗性", "预设停用与回退标准"]
+    monitoring: ["媒介密度与种组成", "传播风险信号", "非靶标影响", "抗性与措施表现"]
+    review_triggers: ["传播风险变化", "抗性信号", "非靶标事件", "法规或产品变化"]
+    rollback: ["暂停相关措施", "恢复综合病媒管理", "由授权负责人记录并复审"]
+    evidence_ids: ["kb:governance_options:v1#bio.vector_control"]

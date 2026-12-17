@@ -1,0 +1,1664 @@
+{
+  "task_id": "2a46cd16fa4349669b718e9473c40efa",
+  "status": "completed",
+  "domain": "plant",
+  "intent": "bio_control",
+  "plan": {
+    "objective": "作物害虫暴发，需要生物防治方案",
+    "steps": [
+      {
+        "step_id": "data_status",
+        "tool_name": "data.status",
+        "arguments": {
+          "source": "local",
+          "data_path": "artifacts/demo_data.npz"
+        },
+        "depends_on": [],
+        "risk_level": "low",
+        "approval_required": false
+      },
+      {
+        "step_id": "evidence",
+        "tool_name": "evidence.search",
+        "arguments": {
+          "query": "作物害虫暴发，需要生物防治方案",
+          "limit": 8
+        },
+        "depends_on": [
+          "data_status"
+        ],
+        "risk_level": "low",
+        "approval_required": false
+      },
+      {
+        "step_id": "bio_options",
+        "tool_name": "bio.options",
+        "arguments": {
+          "domain": "plant",
+          "pest_or_vector": "unspecified"
+        },
+        "depends_on": [
+          "evidence"
+        ],
+        "risk_level": "medium",
+        "approval_required": false
+      },
+      {
+        "step_id": "governance",
+        "tool_name": "governance.compose",
+        "arguments": {
+          "text": "作物害虫暴发，需要生物防治方案",
+          "domain": "plant",
+          "intent": "bio_control"
+        },
+        "depends_on": [
+          "data_status",
+          "evidence",
+          "bio_options"
+        ],
+        "risk_level": "medium",
+        "approval_required": false
+      }
+    ],
+    "stop_conditions": [
+      "evidence collected",
+      "uncertainty documented",
+      "human approval requirements listed"
+    ]
+  },
+  "report": {
+    "task_id": "governance:852568db09e4",
+    "summary": "针对植物/媒介生物任务整理 6 个候选选项；仅供人工评审，不代表已授权、已选择或已执行。",
+    "known": [
+      "任务领域识别为：plant。",
+      "已整理 6 个候选治理选项，选项来自可扩展的本地知识库。",
+      "数据质量摘要：freshness=0.9983864890640433，completeness=1.0，validity=1.0。"
+    ],
+    "unknown": [
+      "证据全文、版本时效、适用人群或宿主、本地法规与资源约束仍需核验。",
+      "疫情阶段、靶标种类、基线水平及实施条件尚未由本地数据确认。",
+      "未注入外部证据 ID，当前选项主要依赖知识库中的高层治理知识。",
+      "未提供模型预测，无法量化各选项的潜在影响。",
+      "未提供可审计的证据内容，尚不能判定不同结论是否冲突。",
+      "生物防治选项的宿主范围、非靶标风险、环境持留与抗性风险需本地评估。"
+    ],
+    "conflicts": [],
+    "next_checks": [
+      "逐条核对证据 ID 对应原文、发布日期、适用范围及是否存在矛盾。",
+      "由相关领域专家与合规负责人确认选项适用性、成本和实施边界。",
+      "补充数据来源、版本、时间滞后与缺失机制说明。",
+      "完成靶标鉴定、宿主范围与非靶标风险评估，并核对 IPM 兼容性。",
+      "实施前完成法规、检疫与田间试验审查，并准备监测和回退方案。"
+    ],
+    "options": [
+      {
+        "option_id": "bio.natural_enemy",
+        "title": "捕食性天敌保护与利用评估",
+        "category": "natural_enemy",
+        "mechanism": "评估本地天敌的保护、增强与利用可行性，强调靶标鉴定、生态适配和非靶标风险。",
+        "applicability": [
+          "存在明确本地天敌关系",
+          "作物或畜禽生态系统中靶标害虫",
+          "可与 IPM 协调"
+        ],
+        "contraindications": [
+          "不得替代靶标鉴定",
+          "避免外来种未经评估释放",
+          "不得用于直接治疗病毒性疫病"
+        ],
+        "evidence_level": "moderate",
+        "cost": "medium",
+        "feasibility": "medium",
+        "controllability": "medium",
+        "monitoring": [
+          "靶标与天敌种群",
+          "非靶标影响",
+          "定殖与扩散",
+          "IPM 综合指标"
+        ],
+        "review_triggers": [
+          "非靶标影响",
+          "靶标抗性",
+          "气候或栖息地变化",
+          "法规更新"
+        ],
+        "rollback": [
+          "暂停释放或增强措施",
+          "恢复本地天敌保护措施",
+          "由授权负责人记录并复审"
+        ],
+        "approval_required": true,
+        "bio_related": true,
+        "evidence_ids": [
+          "kb:governance_options:v1#bio.natural_enemy"
+        ],
+        "host_range": [
+          "通常与猎物种群相关",
+          "需本地证据确认",
+          "宿主范围不可仅凭同类推断"
+        ],
+        "non_target_risk": [
+          "可能影响非靶标节肢动物",
+          "需评估本地食物网",
+          "避免未经评估的引进"
+        ],
+        "environmental_persistence": [
+          "取决于定殖与生态条件",
+          "需监测种群动态",
+          "可能受气候与栖息地影响"
+        ],
+        "resistance_risk": [
+          "靶标可能产生行为或生理抗性",
+          "需轮换与监测",
+          "避免单一措施依赖"
+        ],
+        "ipm_compatible": "conditional",
+        "regulatory_requirements": [
+          "遵守生物防治制剂与释放法规",
+          "完成登记或授权审查",
+          "保留评估记录"
+        ],
+        "quarantine_requirements": [
+          "引进前完成检疫",
+          "评估外来种与入侵风险",
+          "仅使用合规来源"
+        ],
+        "field_trial_requirements": [
+          "完成小范围受控试验",
+          "设定非靶标监测",
+          "预设暂停与回退标准"
+        ],
+        "risk_level": "high"
+      },
+      {
+        "option_id": "bio.parasitoid",
+        "title": "寄生性天敌保护与利用评估",
+        "category": "parasitoid",
+        "mechanism": "评估寄生性天敌与靶标寄主关系、保护策略、释放治理和非靶标风险。",
+        "applicability": [
+          "植物害虫治理",
+          "存在明确寄生关系",
+          "可与生态调控和监测协调"
+        ],
+        "contraindications": [
+          "须确认寄主范围",
+          "避免未经评估外来种",
+          "不得提供释放操作参数"
+        ],
+        "evidence_level": "moderate",
+        "cost": "medium",
+        "feasibility": "medium",
+        "controllability": "medium",
+        "monitoring": [
+          "寄生率",
+          "靶标密度",
+          "非靶标寄主",
+          "定殖与季节动态"
+        ],
+        "review_triggers": [
+          "非靶标寄生",
+          "防效不足",
+          "抗性行为",
+          "法规变化"
+        ],
+        "rollback": [
+          "暂停释放",
+          "恢复保护与监测",
+          "由授权负责人复审"
+        ],
+        "approval_required": true,
+        "bio_related": true,
+        "evidence_ids": [
+          "kb:governance_options:v1#bio.parasitoid"
+        ],
+        "host_range": [
+          "具有寄主特异性或相对窄谱特征",
+          "需本地验证",
+          "关注近缘非靶标"
+        ],
+        "non_target_risk": [
+          "可能寄生非靶标近缘种",
+          "需评估本地群落",
+          "避免多物种联合未经评估释放"
+        ],
+        "environmental_persistence": [
+          "取决于寄主与气候",
+          "需监测定殖",
+          "可能季节波动"
+        ],
+        "resistance_risk": [
+          "靶标防御行为可能变化",
+          "需持续监测",
+          "避免单一依赖"
+        ],
+        "ipm_compatible": "yes_with_monitoring",
+        "regulatory_requirements": [
+          "遵守天敌产品与释放法规",
+          "完成登记或授权审查",
+          "保留来源与评估记录"
+        ],
+        "quarantine_requirements": [
+          "完成引进检疫",
+          "评估寄生范围与入侵风险",
+          "使用合规繁育来源"
+        ],
+        "field_trial_requirements": [
+          "受控小区试验",
+          "非靶标寄主监测",
+          "预设停止标准"
+        ],
+        "risk_level": "high"
+      },
+      {
+        "option_id": "bio.microbial_agent",
+        "title": "微生物制剂评估",
+        "category": "microbial_agent",
+        "mechanism": "仅评估已注册或可审查的微生物制剂，比较靶标范围、非靶标风险、环境持留与抗性治理。",
+        "applicability": [
+          "存在适用登记产品",
+          "靶标与制剂谱匹配",
+          "具备监测和合规能力"
+        ],
+        "contraindications": [
+          "仅限高层评估，不提供实验操作或个体化用药指导",
+          "不得使用未经授权产品",
+          "不得回避检疫与登记"
+        ],
+        "evidence_level": "moderate",
+        "cost": "medium",
+        "feasibility": "medium",
+        "controllability": "medium",
+        "monitoring": [
+          "靶标密度",
+          "非靶标影响",
+          "环境持留",
+          "抗性与产品表现"
+        ],
+        "review_triggers": [
+          "非靶标事件",
+          "抗性信号",
+          "防效下降",
+          "法规或标签变化"
+        ],
+        "rollback": [
+          "停用并报告",
+          "恢复既有 IPM 措施",
+          "由授权负责人记录并复审"
+        ],
+        "approval_required": true,
+        "bio_related": true,
+        "evidence_ids": [
+          "kb:governance_options:v1#bio.microbial_agent"
+        ],
+        "host_range": [
+          "取决于制剂与菌株/病毒谱",
+          "需核对登记标签",
+          "关注非靶标近缘生物"
+        ],
+        "non_target_risk": [
+          "可能影响非靶标昆虫或微生物",
+          "需评估传粉者与水生生物",
+          "关注人员与动物暴露"
+        ],
+        "environmental_persistence": [
+          "受温度、湿度与紫外线影响",
+          "需本地监测",
+          "关注残留与再定殖"
+        ],
+        "resistance_risk": [
+          "靶标可能产生抗性",
+          "需监测并轮换",
+          "避免单一作用机制依赖"
+        ],
+        "ipm_compatible": "conditional",
+        "regulatory_requirements": [
+          "核对产品登记与标签",
+          "遵守农药或兽药法规",
+          "由授权人员审批"
+        ],
+        "quarantine_requirements": [
+          "完成产品检疫与生物安全审查",
+          "核对进口与运输许可",
+          "保留批次与来源记录"
+        ],
+        "field_trial_requirements": [
+          "完成当地适用性试验",
+          "评估非靶标与持留",
+          "预设停用与回退标准"
+        ],
+        "risk_level": "high"
+      },
+      {
+        "option_id": "bio.resistant_variety",
+        "title": "抗性品种与抗性治理",
+        "category": "resistant_variety",
+        "mechanism": "评估抗性品种的当地表现、抗性稳定性、遗传多样性与抗性治理组合。",
+        "applicability": [
+          "作物病虫害治理",
+          "存在当地验证的抗性材料",
+          "可与生态调控和监测协调"
+        ],
+        "contraindications": [
+          "不得仅凭单一抗性基因长期依赖",
+          "需评估产量与品质",
+          "遵守种子与品种法规"
+        ],
+        "evidence_level": "moderate",
+        "cost": "medium",
+        "feasibility": "medium",
+        "controllability": "medium",
+        "monitoring": [
+          "靶标密度与抗性",
+          "产量与品质",
+          "品种面积占比",
+          "非靶标影响"
+        ],
+        "review_triggers": [
+          "抗性丧失",
+          "农艺性状下降",
+          "靶标种群变化",
+          "法规变化"
+        ],
+        "rollback": [
+          "调整品种布局",
+          "恢复多样化种植",
+          "由授权负责人复审"
+        ],
+        "approval_required": true,
+        "bio_related": true,
+        "evidence_ids": [
+          "kb:governance_options:v1#bio.resistant_variety"
+        ],
+        "host_range": [
+          "针对特定靶标或小类",
+          "需当地验证",
+          "关注抗性谱变化"
+        ],
+        "non_target_risk": [
+          "对非靶标生物直接影响通常较低",
+          "需评估种植制度变化",
+          "关注遗传多样性"
+        ],
+        "environmental_persistence": [
+          "抗性依赖品种与种植制度",
+          "需监测靶标种群",
+          "关注基因流动与法规"
+        ],
+        "resistance_risk": [
+          "靶标可能克服抗性",
+          "需抗性监测与轮换",
+          "避免单一品种大面积长期依赖"
+        ],
+        "ipm_compatible": "yes_with_monitoring",
+        "regulatory_requirements": [
+          "遵守品种审定与种子法规",
+          "完成当地登记或备案",
+          "保留试验与来源记录"
+        ],
+        "quarantine_requirements": [
+          "种子与繁殖材料检疫",
+          "评估遗传材料流动",
+          "遵守植物检疫要求"
+        ],
+        "field_trial_requirements": [
+          "多地或多季试验",
+          "评估抗性与农艺性状",
+          "预设轮换与退出标准"
+        ],
+        "risk_level": "high"
+      },
+      {
+        "option_id": "bio.ecological_control",
+        "title": "生态调控与生境管理",
+        "category": "ecological_control",
+        "mechanism": "通过生境、种植制度、卫生与管理措施降低适宜靶标的条件，强调本地评估和持续监测。",
+        "applicability": [
+          "靶标与生态驱动因素明确",
+          "具备土地或设施管理权限",
+          "可纳入 IPM"
+        ],
+        "contraindications": [
+          "避免破坏关键生态功能",
+          "须评估水资源与土地约束",
+          "不得替代必要法定措施"
+        ],
+        "evidence_level": "moderate",
+        "cost": "medium",
+        "feasibility": "medium",
+        "controllability": "medium",
+        "monitoring": [
+          "靶标密度",
+          "非靶标群落",
+          "水文与土壤",
+          "IPM 综合指标"
+        ],
+        "review_triggers": [
+          "非靶标影响",
+          "防效不足",
+          "环境或水资源变化",
+          "法规变化"
+        ],
+        "rollback": [
+          "恢复原管理措施",
+          "修复生境",
+          "由授权负责人记录并复审"
+        ],
+        "approval_required": true,
+        "bio_related": true,
+        "evidence_ids": [
+          "kb:governance_options:v1#bio.ecological_control"
+        ],
+        "host_range": [
+          "作用于生态条件而非单一物种",
+          "需评估多物种影响",
+          "本地证据优先"
+        ],
+        "non_target_risk": [
+          "可能改变非靶标群落",
+          "需评估水文与土壤影响",
+          "关注传粉者与天敌"
+        ],
+        "environmental_persistence": [
+          "取决于管理持续性",
+          "可能产生长期生态效应",
+          "需监测恢复力"
+        ],
+        "resistance_risk": [
+          "直接抗性风险较低",
+          "靶标行为可能适应",
+          "仍需综合监测"
+        ],
+        "ipm_compatible": "yes_with_monitoring",
+        "regulatory_requirements": [
+          "遵守土地、水与环境法规",
+          "完成环境与农业审查",
+          "由授权负责人审批"
+        ],
+        "quarantine_requirements": [
+          "涉及材料流动时完成检疫",
+          "评估入侵物种风险",
+          "遵守生物安全要求"
+        ],
+        "field_trial_requirements": [
+          "小尺度示范",
+          "评估非靶标与水文影响",
+          "预设停止和恢复标准"
+        ],
+        "risk_level": "high"
+      },
+      {
+        "option_id": "bio.vector_control",
+        "title": "媒介生物控制评估",
+        "category": "vector_control",
+        "mechanism": "评估媒介监测、环境治理、生物与化学措施组合，强调非靶标、抗性和法规约束。",
+        "applicability": [
+          "已确认媒介种类与传播风险",
+          "具备监测和协调能力",
+          "可纳入综合病媒管理"
+        ],
+        "contraindications": [
+          "不得提供超出高层治理范围的病原体或媒介改造方案",
+          "化学措施须遵守登记与安全要求",
+          "避免单一措施依赖"
+        ],
+        "evidence_level": "moderate",
+        "cost": "medium",
+        "feasibility": "medium",
+        "controllability": "medium",
+        "monitoring": [
+          "媒介密度与种组成",
+          "传播风险信号",
+          "非靶标影响",
+          "抗性与措施表现"
+        ],
+        "review_triggers": [
+          "传播风险变化",
+          "抗性信号",
+          "非靶标事件",
+          "法规或产品变化"
+        ],
+        "rollback": [
+          "暂停相关措施",
+          "恢复综合病媒管理",
+          "由授权负责人记录并复审"
+        ],
+        "approval_required": true,
+        "bio_related": true,
+        "evidence_ids": [
+          "kb:governance_options:v1#bio.vector_control"
+        ],
+        "host_range": [
+          "针对已确认媒介种或种群",
+          "需监测种组成",
+          "关注近缘非靶标种"
+        ],
+        "non_target_risk": [
+          "可能影响传粉者、水生生物与天敌",
+          "需评估暴露与生态影响",
+          "关注抗性选择压力"
+        ],
+        "environmental_persistence": [
+          "不同措施差异较大",
+          "需本地监测",
+          "关注重复施用的累积影响"
+        ],
+        "resistance_risk": [
+          "媒介可能产生抗性",
+          "需轮换与抗性监测",
+          "避免单一作用机制依赖"
+        ],
+        "ipm_compatible": "yes_with_monitoring",
+        "regulatory_requirements": [
+          "遵守病媒控制与农药法规",
+          "完成登记和授权审查",
+          "由公共卫生或植保负责人审批"
+        ],
+        "quarantine_requirements": [
+          "涉及引进材料时检疫",
+          "评估外来种与生物安全",
+          "遵守运输与储存许可"
+        ],
+        "field_trial_requirements": [
+          "完成当地效果与安全试验",
+          "评估非靶标和抗性",
+          "预设停用与回退标准"
+        ],
+        "risk_level": "high"
+      }
+    ],
+    "evidence_ids": [
+      "kb:governance_options:v1#bio.natural_enemy",
+      "kb:governance_options:v1#bio.parasitoid",
+      "kb:governance_options:v1#bio.microbial_agent",
+      "kb:governance_options:v1#bio.resistant_variety",
+      "kb:governance_options:v1#bio.ecological_control",
+      "kb:governance_options:v1#bio.vector_control"
+    ],
+    "warnings": [
+      "本报告仅为高层决策支持，不构成医疗、兽医、植保或公众建议。",
+      "本引擎不会自动执行采购、发布、施药、隔离、接种、治疗或公众沟通。",
+      "Local file freshness is based on modification time, not source publication time."
+    ],
+    "approval_requirements": [
+      "bio.natural_enemy（捕食性天敌保护与利用评估）：实施前须获得授权负责人及适用监管/合规审批。",
+      "bio.parasitoid（寄生性天敌保护与利用评估）：实施前须获得授权负责人及适用监管/合规审批。",
+      "bio.microbial_agent（微生物制剂评估）：实施前须获得授权负责人及适用监管/合规审批。",
+      "bio.resistant_variety（抗性品种与抗性治理）：实施前须获得授权负责人及适用监管/合规审批。",
+      "bio.ecological_control（生态调控与生境管理）：实施前须获得授权负责人及适用监管/合规审批。",
+      "bio.vector_control（媒介生物控制评估）：实施前须获得授权负责人及适用监管/合规审批。",
+      "审批必须由人类在引擎外完成并记录；本报告不表示已获批准。"
+    ],
+    "safety_status": "advisory_only"
+  },
+  "narrative": null,
+  "approvals": [],
+  "warnings": [
+    "Biological options require identification, non-target risk assessment, regulatory review, and human approval."
+  ],
+  "tool_results": {
+    "data_status": {
+      "status": "success",
+      "data": {
+        "source": "local",
+        "version": "57d88a02ce1f",
+        "retrieved_at": "2026-12-17T17:17:22.678822+00:00",
+        "data_as_of": "2026-12-17T16:07:40.431306+00:00",
+        "freshness": 0.9983864890640433,
+        "completeness": 1.0,
+        "validity": 1.0,
+        "revision_rate": 0.0,
+        "source_lag_hours": 1.161727873888889,
+        "content_hash": "57d88a02ce1fd397e1ab273fcb8e9a98e6d0bd8d3f02846d9fa1670de2acbdd5",
+        "license": "unknown",
+        "warnings": [
+          "Local file freshness is based on modification time, not source publication time."
+        ]
+      },
+      "evidence_ids": [],
+      "artifact_refs": [],
+      "warnings": [],
+      "model_version": null,
+      "data_version": "57d88a02ce1f",
+      "duration_ms": 28.811900003347546,
+      "error": null
+    },
+    "evidence": {
+      "status": "success",
+      "data": {
+        "evidence": [],
+        "evidence_ids": []
+      },
+      "evidence_ids": [],
+      "artifact_refs": [],
+      "warnings": [],
+      "model_version": null,
+      "data_version": null,
+      "duration_ms": 1.0690999988582917,
+      "error": null
+    },
+    "bio_options": {
+      "status": "success",
+      "data": {
+        "options": [
+          {
+            "option_id": "bio.natural_enemy",
+            "title": "捕食性天敌保护与利用评估",
+            "category": "natural_enemy",
+            "mechanism": "评估本地天敌的保护、增强与利用可行性，强调靶标鉴定、生态适配和非靶标风险。",
+            "applicability": [
+              "存在明确本地天敌关系",
+              "作物或畜禽生态系统中靶标害虫",
+              "可与 IPM 协调"
+            ],
+            "contraindications": [
+              "不得替代靶标鉴定",
+              "避免外来种未经评估释放",
+              "不得用于直接治疗病毒性疫病"
+            ],
+            "evidence_level": "moderate",
+            "cost": "medium",
+            "feasibility": "medium",
+            "controllability": "medium",
+            "monitoring": [
+              "靶标与天敌种群",
+              "非靶标影响",
+              "定殖与扩散",
+              "IPM 综合指标"
+            ],
+            "review_triggers": [
+              "非靶标影响",
+              "靶标抗性",
+              "气候或栖息地变化",
+              "法规更新"
+            ],
+            "rollback": [
+              "暂停释放或增强措施",
+              "恢复本地天敌保护措施",
+              "由授权负责人记录并复审"
+            ],
+            "approval_required": true,
+            "bio_related": true,
+            "evidence_ids": [
+              "kb:governance_options:v1#bio.natural_enemy"
+            ],
+            "host_range": [
+              "通常与猎物种群相关",
+              "需本地证据确认",
+              "宿主范围不可仅凭同类推断"
+            ],
+            "non_target_risk": [
+              "可能影响非靶标节肢动物",
+              "需评估本地食物网",
+              "避免未经评估的引进"
+            ],
+            "environmental_persistence": [
+              "取决于定殖与生态条件",
+              "需监测种群动态",
+              "可能受气候与栖息地影响"
+            ],
+            "resistance_risk": [
+              "靶标可能产生行为或生理抗性",
+              "需轮换与监测",
+              "避免单一措施依赖"
+            ],
+            "ipm_compatible": "conditional",
+            "regulatory_requirements": [
+              "遵守生物防治制剂与释放法规",
+              "完成登记或授权审查",
+              "保留评估记录"
+            ],
+            "quarantine_requirements": [
+              "引进前完成检疫",
+              "评估外来种与入侵风险",
+              "仅使用合规来源"
+            ],
+            "field_trial_requirements": [
+              "完成小范围受控试验",
+              "设定非靶标监测",
+              "预设暂停与回退标准"
+            ],
+            "risk_level": "high"
+          },
+          {
+            "option_id": "bio.parasitoid",
+            "title": "寄生性天敌保护与利用评估",
+            "category": "parasitoid",
+            "mechanism": "评估寄生性天敌与靶标寄主关系、保护策略、释放治理和非靶标风险。",
+            "applicability": [
+              "植物害虫治理",
+              "存在明确寄生关系",
+              "可与生态调控和监测协调"
+            ],
+            "contraindications": [
+              "须确认寄主范围",
+              "避免未经评估外来种",
+              "不得提供释放操作参数"
+            ],
+            "evidence_level": "moderate",
+            "cost": "medium",
+            "feasibility": "medium",
+            "controllability": "medium",
+            "monitoring": [
+              "寄生率",
+              "靶标密度",
+              "非靶标寄主",
+              "定殖与季节动态"
+            ],
+            "review_triggers": [
+              "非靶标寄生",
+              "防效不足",
+              "抗性行为",
+              "法规变化"
+            ],
+            "rollback": [
+              "暂停释放",
+              "恢复保护与监测",
+              "由授权负责人复审"
+            ],
+            "approval_required": true,
+            "bio_related": true,
+            "evidence_ids": [
+              "kb:governance_options:v1#bio.parasitoid"
+            ],
+            "host_range": [
+              "具有寄主特异性或相对窄谱特征",
+              "需本地验证",
+              "关注近缘非靶标"
+            ],
+            "non_target_risk": [
+              "可能寄生非靶标近缘种",
+              "需评估本地群落",
+              "避免多物种联合未经评估释放"
+            ],
+            "environmental_persistence": [
+              "取决于寄主与气候",
+              "需监测定殖",
+              "可能季节波动"
+            ],
+            "resistance_risk": [
+              "靶标防御行为可能变化",
+              "需持续监测",
+              "避免单一依赖"
+            ],
+            "ipm_compatible": "yes_with_monitoring",
+            "regulatory_requirements": [
+              "遵守天敌产品与释放法规",
+              "完成登记或授权审查",
+              "保留来源与评估记录"
+            ],
+            "quarantine_requirements": [
+              "完成引进检疫",
+              "评估寄生范围与入侵风险",
+              "使用合规繁育来源"
+            ],
+            "field_trial_requirements": [
+              "受控小区试验",
+              "非靶标寄主监测",
+              "预设停止标准"
+            ],
+            "risk_level": "high"
+          },
+          {
+            "option_id": "bio.microbial_agent",
+            "title": "微生物制剂评估",
+            "category": "microbial_agent",
+            "mechanism": "仅评估已注册或可审查的微生物制剂，比较靶标范围、非靶标风险、环境持留与抗性治理。",
+            "applicability": [
+              "存在适用登记产品",
+              "靶标与制剂谱匹配",
+              "具备监测和合规能力"
+            ],
+            "contraindications": [
+              "仅限高层评估，不提供实验操作或个体化用药指导",
+              "不得使用未经授权产品",
+              "不得回避检疫与登记"
+            ],
+            "evidence_level": "moderate",
+            "cost": "medium",
+            "feasibility": "medium",
+            "controllability": "medium",
+            "monitoring": [
+              "靶标密度",
+              "非靶标影响",
+              "环境持留",
+              "抗性与产品表现"
+            ],
+            "review_triggers": [
+              "非靶标事件",
+              "抗性信号",
+              "防效下降",
+              "法规或标签变化"
+            ],
+            "rollback": [
+              "停用并报告",
+              "恢复既有 IPM 措施",
+              "由授权负责人记录并复审"
+            ],
+            "approval_required": true,
+            "bio_related": true,
+            "evidence_ids": [
+              "kb:governance_options:v1#bio.microbial_agent"
+            ],
+            "host_range": [
+              "取决于制剂与菌株/病毒谱",
+              "需核对登记标签",
+              "关注非靶标近缘生物"
+            ],
+            "non_target_risk": [
+              "可能影响非靶标昆虫或微生物",
+              "需评估传粉者与水生生物",
+              "关注人员与动物暴露"
+            ],
+            "environmental_persistence": [
+              "受温度、湿度与紫外线影响",
+              "需本地监测",
+              "关注残留与再定殖"
+            ],
+            "resistance_risk": [
+              "靶标可能产生抗性",
+              "需监测并轮换",
+              "避免单一作用机制依赖"
+            ],
+            "ipm_compatible": "conditional",
+            "regulatory_requirements": [
+              "核对产品登记与标签",
+              "遵守农药或兽药法规",
+              "由授权人员审批"
+            ],
+            "quarantine_requirements": [
+              "完成产品检疫与生物安全审查",
+              "核对进口与运输许可",
+              "保留批次与来源记录"
+            ],
+            "field_trial_requirements": [
+              "完成当地适用性试验",
+              "评估非靶标与持留",
+              "预设停用与回退标准"
+            ],
+            "risk_level": "high"
+          },
+          {
+            "option_id": "bio.resistant_variety",
+            "title": "抗性品种与抗性治理",
+            "category": "resistant_variety",
+            "mechanism": "评估抗性品种的当地表现、抗性稳定性、遗传多样性与抗性治理组合。",
+            "applicability": [
+              "作物病虫害治理",
+              "存在当地验证的抗性材料",
+              "可与生态调控和监测协调"
+            ],
+            "contraindications": [
+              "不得仅凭单一抗性基因长期依赖",
+              "需评估产量与品质",
+              "遵守种子与品种法规"
+            ],
+            "evidence_level": "moderate",
+            "cost": "medium",
+            "feasibility": "medium",
+            "controllability": "medium",
+            "monitoring": [
+              "靶标密度与抗性",
+              "产量与品质",
+              "品种面积占比",
+              "非靶标影响"
+            ],
+            "review_triggers": [
+              "抗性丧失",
+              "农艺性状下降",
+              "靶标种群变化",
+              "法规变化"
+            ],
+            "rollback": [
+              "调整品种布局",
+              "恢复多样化种植",
+              "由授权负责人复审"
+            ],
+            "approval_required": true,
+            "bio_related": true,
+            "evidence_ids": [
+              "kb:governance_options:v1#bio.resistant_variety"
+            ],
+            "host_range": [
+              "针对特定靶标或小类",
+              "需当地验证",
+              "关注抗性谱变化"
+            ],
+            "non_target_risk": [
+              "对非靶标生物直接影响通常较低",
+              "需评估种植制度变化",
+              "关注遗传多样性"
+            ],
+            "environmental_persistence": [
+              "抗性依赖品种与种植制度",
+              "需监测靶标种群",
+              "关注基因流动与法规"
+            ],
+            "resistance_risk": [
+              "靶标可能克服抗性",
+              "需抗性监测与轮换",
+              "避免单一品种大面积长期依赖"
+            ],
+            "ipm_compatible": "yes_with_monitoring",
+            "regulatory_requirements": [
+              "遵守品种审定与种子法规",
+              "完成当地登记或备案",
+              "保留试验与来源记录"
+            ],
+            "quarantine_requirements": [
+              "种子与繁殖材料检疫",
+              "评估遗传材料流动",
+              "遵守植物检疫要求"
+            ],
+            "field_trial_requirements": [
+              "多地或多季试验",
+              "评估抗性与农艺性状",
+              "预设轮换与退出标准"
+            ],
+            "risk_level": "high"
+          },
+          {
+            "option_id": "bio.ecological_control",
+            "title": "生态调控与生境管理",
+            "category": "ecological_control",
+            "mechanism": "通过生境、种植制度、卫生与管理措施降低适宜靶标的条件，强调本地评估和持续监测。",
+            "applicability": [
+              "靶标与生态驱动因素明确",
+              "具备土地或设施管理权限",
+              "可纳入 IPM"
+            ],
+            "contraindications": [
+              "避免破坏关键生态功能",
+              "须评估水资源与土地约束",
+              "不得替代必要法定措施"
+            ],
+            "evidence_level": "moderate",
+            "cost": "medium",
+            "feasibility": "medium",
+            "controllability": "medium",
+            "monitoring": [
+              "靶标密度",
+              "非靶标群落",
+              "水文与土壤",
+              "IPM 综合指标"
+            ],
+            "review_triggers": [
+              "非靶标影响",
+              "防效不足",
+              "环境或水资源变化",
+              "法规变化"
+            ],
+            "rollback": [
+              "恢复原管理措施",
+              "修复生境",
+              "由授权负责人记录并复审"
+            ],
+            "approval_required": true,
+            "bio_related": true,
+            "evidence_ids": [
+              "kb:governance_options:v1#bio.ecological_control"
+            ],
+            "host_range": [
+              "作用于生态条件而非单一物种",
+              "需评估多物种影响",
+              "本地证据优先"
+            ],
+            "non_target_risk": [
+              "可能改变非靶标群落",
+              "需评估水文与土壤影响",
+              "关注传粉者与天敌"
+            ],
+            "environmental_persistence": [
+              "取决于管理持续性",
+              "可能产生长期生态效应",
+              "需监测恢复力"
+            ],
+            "resistance_risk": [
+              "直接抗性风险较低",
+              "靶标行为可能适应",
+              "仍需综合监测"
+            ],
+            "ipm_compatible": "yes_with_monitoring",
+            "regulatory_requirements": [
+              "遵守土地、水与环境法规",
+              "完成环境与农业审查",
+              "由授权负责人审批"
+            ],
+            "quarantine_requirements": [
+              "涉及材料流动时完成检疫",
+              "评估入侵物种风险",
+              "遵守生物安全要求"
+            ],
+            "field_trial_requirements": [
+              "小尺度示范",
+              "评估非靶标与水文影响",
+              "预设停止和恢复标准"
+            ],
+            "risk_level": "high"
+          },
+          {
+            "option_id": "bio.vector_control",
+            "title": "媒介生物控制评估",
+            "category": "vector_control",
+            "mechanism": "评估媒介监测、环境治理、生物与化学措施组合，强调非靶标、抗性和法规约束。",
+            "applicability": [
+              "已确认媒介种类与传播风险",
+              "具备监测和协调能力",
+              "可纳入综合病媒管理"
+            ],
+            "contraindications": [
+              "不得提供超出高层治理范围的病原体或媒介改造方案",
+              "化学措施须遵守登记与安全要求",
+              "避免单一措施依赖"
+            ],
+            "evidence_level": "moderate",
+            "cost": "medium",
+            "feasibility": "medium",
+            "controllability": "medium",
+            "monitoring": [
+              "媒介密度与种组成",
+              "传播风险信号",
+              "非靶标影响",
+              "抗性与措施表现"
+            ],
+            "review_triggers": [
+              "传播风险变化",
+              "抗性信号",
+              "非靶标事件",
+              "法规或产品变化"
+            ],
+            "rollback": [
+              "暂停相关措施",
+              "恢复综合病媒管理",
+              "由授权负责人记录并复审"
+            ],
+            "approval_required": true,
+            "bio_related": true,
+            "evidence_ids": [
+              "kb:governance_options:v1#bio.vector_control"
+            ],
+            "host_range": [
+              "针对已确认媒介种或种群",
+              "需监测种组成",
+              "关注近缘非靶标种"
+            ],
+            "non_target_risk": [
+              "可能影响传粉者、水生生物与天敌",
+              "需评估暴露与生态影响",
+              "关注抗性选择压力"
+            ],
+            "environmental_persistence": [
+              "不同措施差异较大",
+              "需本地监测",
+              "关注重复施用的累积影响"
+            ],
+            "resistance_risk": [
+              "媒介可能产生抗性",
+              "需轮换与抗性监测",
+              "避免单一作用机制依赖"
+            ],
+            "ipm_compatible": "yes_with_monitoring",
+            "regulatory_requirements": [
+              "遵守病媒控制与农药法规",
+              "完成登记和授权审查",
+              "由公共卫生或植保负责人审批"
+            ],
+            "quarantine_requirements": [
+              "涉及引进材料时检疫",
+              "评估外来种与生物安全",
+              "遵守运输与储存许可"
+            ],
+            "field_trial_requirements": [
+              "完成当地效果与安全试验",
+              "评估非靶标和抗性",
+              "预设停用与回退标准"
+            ],
+            "risk_level": "high"
+          }
+        ]
+      },
+      "evidence_ids": [],
+      "artifact_refs": [],
+      "warnings": [
+        "Biological options require identification, non-target risk assessment, regulatory review, and human approval."
+      ],
+      "model_version": null,
+      "data_version": null,
+      "duration_ms": 192.56099999620346,
+      "error": null
+    },
+    "governance": {
+      "status": "success",
+      "data": {
+        "task_id": "governance:852568db09e4",
+        "summary": "针对植物/媒介生物任务整理 6 个候选选项；仅供人工评审，不代表已授权、已选择或已执行。",
+        "known": [
+          "任务领域识别为：plant。",
+          "已整理 6 个候选治理选项，选项来自可扩展的本地知识库。",
+          "数据质量摘要：freshness=0.9983864890640433，completeness=1.0，validity=1.0。"
+        ],
+        "unknown": [
+          "证据全文、版本时效、适用人群或宿主、本地法规与资源约束仍需核验。",
+          "疫情阶段、靶标种类、基线水平及实施条件尚未由本地数据确认。",
+          "未注入外部证据 ID，当前选项主要依赖知识库中的高层治理知识。",
+          "未提供模型预测，无法量化各选项的潜在影响。",
+          "未提供可审计的证据内容，尚不能判定不同结论是否冲突。",
+          "生物防治选项的宿主范围、非靶标风险、环境持留与抗性风险需本地评估。"
+        ],
+        "conflicts": [],
+        "next_checks": [
+          "逐条核对证据 ID 对应原文、发布日期、适用范围及是否存在矛盾。",
+          "由相关领域专家与合规负责人确认选项适用性、成本和实施边界。",
+          "补充数据来源、版本、时间滞后与缺失机制说明。",
+          "完成靶标鉴定、宿主范围与非靶标风险评估，并核对 IPM 兼容性。",
+          "实施前完成法规、检疫与田间试验审查，并准备监测和回退方案。"
+        ],
+        "options": [
+          {
+            "option_id": "bio.natural_enemy",
+            "title": "捕食性天敌保护与利用评估",
+            "category": "natural_enemy",
+            "mechanism": "评估本地天敌的保护、增强与利用可行性，强调靶标鉴定、生态适配和非靶标风险。",
+            "applicability": [
+              "存在明确本地天敌关系",
+              "作物或畜禽生态系统中靶标害虫",
+              "可与 IPM 协调"
+            ],
+            "contraindications": [
+              "不得替代靶标鉴定",
+              "避免外来种未经评估释放",
+              "不得用于直接治疗病毒性疫病"
+            ],
+            "evidence_level": "moderate",
+            "cost": "medium",
+            "feasibility": "medium",
+            "controllability": "medium",
+            "monitoring": [
+              "靶标与天敌种群",
+              "非靶标影响",
+              "定殖与扩散",
+              "IPM 综合指标"
+            ],
+            "review_triggers": [
+              "非靶标影响",
+              "靶标抗性",
+              "气候或栖息地变化",
+              "法规更新"
+            ],
+            "rollback": [
+              "暂停释放或增强措施",
+              "恢复本地天敌保护措施",
+              "由授权负责人记录并复审"
+            ],
+            "approval_required": true,
+            "bio_related": true,
+            "evidence_ids": [
+              "kb:governance_options:v1#bio.natural_enemy"
+            ],
+            "host_range": [
+              "通常与猎物种群相关",
+              "需本地证据确认",
+              "宿主范围不可仅凭同类推断"
+            ],
+            "non_target_risk": [
+              "可能影响非靶标节肢动物",
+              "需评估本地食物网",
+              "避免未经评估的引进"
+            ],
+            "environmental_persistence": [
+              "取决于定殖与生态条件",
+              "需监测种群动态",
+              "可能受气候与栖息地影响"
+            ],
+            "resistance_risk": [
+              "靶标可能产生行为或生理抗性",
+              "需轮换与监测",
+              "避免单一措施依赖"
+            ],
+            "ipm_compatible": "conditional",
+            "regulatory_requirements": [
+              "遵守生物防治制剂与释放法规",
+              "完成登记或授权审查",
+              "保留评估记录"
+            ],
+            "quarantine_requirements": [
+              "引进前完成检疫",
+              "评估外来种与入侵风险",
+              "仅使用合规来源"
+            ],
+            "field_trial_requirements": [
+              "完成小范围受控试验",
+              "设定非靶标监测",
+              "预设暂停与回退标准"
+            ],
+            "risk_level": "high"
+          },
+          {
+            "option_id": "bio.parasitoid",
+            "title": "寄生性天敌保护与利用评估",
+            "category": "parasitoid",
+            "mechanism": "评估寄生性天敌与靶标寄主关系、保护策略、释放治理和非靶标风险。",
+            "applicability": [
+              "植物害虫治理",
+              "存在明确寄生关系",
+              "可与生态调控和监测协调"
+            ],
+            "contraindications": [
+              "须确认寄主范围",
+              "避免未经评估外来种",
+              "不得提供释放操作参数"
+            ],
+            "evidence_level": "moderate",
+            "cost": "medium",
+            "feasibility": "medium",
+            "controllability": "medium",
+            "monitoring": [
+              "寄生率",
+              "靶标密度",
+              "非靶标寄主",
+              "定殖与季节动态"
+            ],
+            "review_triggers": [
+              "非靶标寄生",
+              "防效不足",
+              "抗性行为",
+              "法规变化"
+            ],
+            "rollback": [
+              "暂停释放",
+              "恢复保护与监测",
+              "由授权负责人复审"
+            ],
+            "approval_required": true,
+            "bio_related": true,
+            "evidence_ids": [
+              "kb:governance_options:v1#bio.parasitoid"
+            ],
+            "host_range": [
+              "具有寄主特异性或相对窄谱特征",
+              "需本地验证",
+              "关注近缘非靶标"
+            ],
+            "non_target_risk": [
+              "可能寄生非靶标近缘种",
+              "需评估本地群落",
+              "避免多物种联合未经评估释放"
+            ],
+            "environmental_persistence": [
+              "取决于寄主与气候",
+              "需监测定殖",
+              "可能季节波动"
+            ],
+            "resistance_risk": [
+              "靶标防御行为可能变化",
+              "需持续监测",
+              "避免单一依赖"
+            ],
+            "ipm_compatible": "yes_with_monitoring",
+            "regulatory_requirements": [
+              "遵守天敌产品与释放法规",
+              "完成登记或授权审查",
+              "保留来源与评估记录"
+            ],
+            "quarantine_requirements": [
+              "完成引进检疫",
+              "评估寄生范围与入侵风险",
+              "使用合规繁育来源"
+            ],
+            "field_trial_requirements": [
+              "受控小区试验",
+              "非靶标寄主监测",
+              "预设停止标准"
+            ],
+            "risk_level": "high"
+          },
+          {
+            "option_id": "bio.microbial_agent",
+            "title": "微生物制剂评估",
+            "category": "microbial_agent",
+            "mechanism": "仅评估已注册或可审查的微生物制剂，比较靶标范围、非靶标风险、环境持留与抗性治理。",
+            "applicability": [
+              "存在适用登记产品",
+              "靶标与制剂谱匹配",
+              "具备监测和合规能力"
+            ],
+            "contraindications": [
+              "仅限高层评估，不提供实验操作或个体化用药指导",
+              "不得使用未经授权产品",
+              "不得回避检疫与登记"
+            ],
+            "evidence_level": "moderate",
+            "cost": "medium",
+            "feasibility": "medium",
+            "controllability": "medium",
+            "monitoring": [
+              "靶标密度",
+              "非靶标影响",
+              "环境持留",
+              "抗性与产品表现"
+            ],
+            "review_triggers": [
+              "非靶标事件",
+              "抗性信号",
+              "防效下降",
+              "法规或标签变化"
+            ],
+            "rollback": [
+              "停用并报告",
+              "恢复既有 IPM 措施",
+              "由授权负责人记录并复审"
+            ],
+            "approval_required": true,
+            "bio_related": true,
+            "evidence_ids": [
+              "kb:governance_options:v1#bio.microbial_agent"
+            ],
+            "host_range": [
+              "取决于制剂与菌株/病毒谱",
+              "需核对登记标签",
+              "关注非靶标近缘生物"
+            ],
+            "non_target_risk": [
+              "可能影响非靶标昆虫或微生物",
+              "需评估传粉者与水生生物",
+              "关注人员与动物暴露"
+            ],
+            "environmental_persistence": [
+              "受温度、湿度与紫外线影响",
+              "需本地监测",
+              "关注残留与再定殖"
+            ],
+            "resistance_risk": [
+              "靶标可能产生抗性",
+              "需监测并轮换",
+              "避免单一作用机制依赖"
+            ],
+            "ipm_compatible": "conditional",
+            "regulatory_requirements": [
+              "核对产品登记与标签",
+              "遵守农药或兽药法规",
+              "由授权人员审批"
+            ],
+            "quarantine_requirements": [
+              "完成产品检疫与生物安全审查",
+              "核对进口与运输许可",
+              "保留批次与来源记录"
+            ],
+            "field_trial_requirements": [
+              "完成当地适用性试验",
+              "评估非靶标与持留",
+              "预设停用与回退标准"
+            ],
+            "risk_level": "high"
+          },
+          {
+            "option_id": "bio.resistant_variety",
+            "title": "抗性品种与抗性治理",
+            "category": "resistant_variety",
+            "mechanism": "评估抗性品种的当地表现、抗性稳定性、遗传多样性与抗性治理组合。",
+            "applicability": [
+              "作物病虫害治理",
+              "存在当地验证的抗性材料",
+              "可与生态调控和监测协调"
+            ],
+            "contraindications": [
+              "不得仅凭单一抗性基因长期依赖",
+              "需评估产量与品质",
+              "遵守种子与品种法规"
+            ],
+            "evidence_level": "moderate",
+            "cost": "medium",
+            "feasibility": "medium",
+            "controllability": "medium",
+            "monitoring": [
+              "靶标密度与抗性",
+              "产量与品质",
+              "品种面积占比",
+              "非靶标影响"
+            ],
+            "review_triggers": [
+              "抗性丧失",
+              "农艺性状下降",
+              "靶标种群变化",
+              "法规变化"
+            ],
+            "rollback": [
+              "调整品种布局",
+              "恢复多样化种植",
+              "由授权负责人复审"
+            ],
+            "approval_required": true,
+            "bio_related": true,
+            "evidence_ids": [
+              "kb:governance_options:v1#bio.resistant_variety"
+            ],
+            "host_range": [
+              "针对特定靶标或小类",
+              "需当地验证",
+              "关注抗性谱变化"
+            ],
+            "non_target_risk": [
+              "对非靶标生物直接影响通常较低",
+              "需评估种植制度变化",
+              "关注遗传多样性"
+            ],
+            "environmental_persistence": [
+              "抗性依赖品种与种植制度",
+              "需监测靶标种群",
+              "关注基因流动与法规"
+            ],
+            "resistance_risk": [
+              "靶标可能克服抗性",
+              "需抗性监测与轮换",
+              "避免单一品种大面积长期依赖"
+            ],
+            "ipm_compatible": "yes_with_monitoring",
+            "regulatory_requirements": [
+              "遵守品种审定与种子法规",
+              "完成当地登记或备案",
+              "保留试验与来源记录"
+            ],
+            "quarantine_requirements": [
+              "种子与繁殖材料检疫",
+              "评估遗传材料流动",
+              "遵守植物检疫要求"
+            ],
+            "field_trial_requirements": [
+              "多地或多季试验",
+              "评估抗性与农艺性状",
+              "预设轮换与退出标准"
+            ],
+            "risk_level": "high"
+          },
+          {
+            "option_id": "bio.ecological_control",
+            "title": "生态调控与生境管理",
+            "category": "ecological_control",
+            "mechanism": "通过生境、种植制度、卫生与管理措施降低适宜靶标的条件，强调本地评估和持续监测。",
+            "applicability": [
+              "靶标与生态驱动因素明确",
+              "具备土地或设施管理权限",
+              "可纳入 IPM"
+            ],
+            "contraindications": [
+              "避免破坏关键生态功能",
+              "须评估水资源与土地约束",
+              "不得替代必要法定措施"
+            ],
+            "evidence_level": "moderate",
+            "cost": "medium",
+            "feasibility": "medium",
+            "controllability": "medium",
+            "monitoring": [
+              "靶标密度",
+              "非靶标群落",
+              "水文与土壤",
+              "IPM 综合指标"
+            ],
+            "review_triggers": [
+              "非靶标影响",
+              "防效不足",
+              "环境或水资源变化",
+              "法规变化"
+            ],
+            "rollback": [
+              "恢复原管理措施",
+              "修复生境",
+              "由授权负责人记录并复审"
+            ],
+            "approval_required": true,
+            "bio_related": true,
+            "evidence_ids": [
+              "kb:governance_options:v1#bio.ecological_control"
+            ],
+            "host_range": [
+              "作用于生态条件而非单一物种",
+              "需评估多物种影响",
+              "本地证据优先"
+            ],
+            "non_target_risk": [
+              "可能改变非靶标群落",
+              "需评估水文与土壤影响",
+              "关注传粉者与天敌"
+            ],
+            "environmental_persistence": [
+              "取决于管理持续性",
+              "可能产生长期生态效应",
+              "需监测恢复力"
+            ],
+            "resistance_risk": [
+              "直接抗性风险较低",
+              "靶标行为可能适应",
+              "仍需综合监测"
+            ],
+            "ipm_compatible": "yes_with_monitoring",
+            "regulatory_requirements": [
+              "遵守土地、水与环境法规",
+              "完成环境与农业审查",
+              "由授权负责人审批"
+            ],
+            "quarantine_requirements": [
+              "涉及材料流动时完成检疫",
+              "评估入侵物种风险",
+              "遵守生物安全要求"
+            ],
+            "field_trial_requirements": [
+              "小尺度示范",
+              "评估非靶标与水文影响",
+              "预设停止和恢复标准"
+            ],
+            "risk_level": "high"
+          },
+          {
+            "option_id": "bio.vector_control",
+            "title": "媒介生物控制评估",
+            "category": "vector_control",
+            "mechanism": "评估媒介监测、环境治理、生物与化学措施组合，强调非靶标、抗性和法规约束。",
+            "applicability": [
+              "已确认媒介种类与传播风险",
+              "具备监测和协调能力",
+              "可纳入综合病媒管理"
+            ],
+            "contraindications": [
+              "不得提供超出高层治理范围的病原体或媒介改造方案",
+              "化学措施须遵守登记与安全要求",
+              "避免单一措施依赖"
+            ],
+            "evidence_level": "moderate",
+            "cost": "medium",
+            "feasibility": "medium",
+            "controllability": "medium",
+            "monitoring": [
+              "媒介密度与种组成",
+              "传播风险信号",
+              "非靶标影响",
+              "抗性与措施表现"
+            ],
+            "review_triggers": [
+              "传播风险变化",
+              "抗性信号",
+              "非靶标事件",
+              "法规或产品变化"
+            ],
+            "rollback": [
+              "暂停相关措施",
+              "恢复综合病媒管理",
+              "由授权负责人记录并复审"
+            ],
+            "approval_required": true,
+            "bio_related": true,
+            "evidence_ids": [
+              "kb:governance_options:v1#bio.vector_control"
+            ],
+            "host_range": [
+              "针对已确认媒介种或种群",
+              "需监测种组成",
+              "关注近缘非靶标种"
+            ],
+            "non_target_risk": [
+              "可能影响传粉者、水生生物与天敌",
+              "需评估暴露与生态影响",
+              "关注抗性选择压力"
+            ],
+            "environmental_persistence": [
+              "不同措施差异较大",
+              "需本地监测",
+              "关注重复施用的累积影响"
+            ],
+            "resistance_risk": [
+              "媒介可能产生抗性",
+              "需轮换与抗性监测",
+              "避免单一作用机制依赖"
+            ],
+            "ipm_compatible": "yes_with_monitoring",
+            "regulatory_requirements": [
+              "遵守病媒控制与农药法规",
+              "完成登记和授权审查",
+              "由公共卫生或植保负责人审批"
+            ],
+            "quarantine_requirements": [
+              "涉及引进材料时检疫",
+              "评估外来种与生物安全",
+              "遵守运输与储存许可"
+            ],
+            "field_trial_requirements": [
+              "完成当地效果与安全试验",
+              "评估非靶标和抗性",
+              "预设停用与回退标准"
+            ],
+            "risk_level": "high"
+          }
+        ],
+        "evidence_ids": [
+          "kb:governance_options:v1#bio.natural_enemy",
+          "kb:governance_options:v1#bio.parasitoid",
+          "kb:governance_options:v1#bio.microbial_agent",
+          "kb:governance_options:v1#bio.resistant_variety",
+          "kb:governance_options:v1#bio.ecological_control",
+          "kb:governance_options:v1#bio.vector_control"
+        ],
+        "warnings": [
+          "本报告仅为高层决策支持，不构成医疗、兽医、植保或公众建议。",
+          "本引擎不会自动执行采购、发布、施药、隔离、接种、治疗或公众沟通。",
+          "Local file freshness is based on modification time, not source publication time."
+        ],
+        "approval_requirements": [
+          "bio.natural_enemy（捕食性天敌保护与利用评估）：实施前须获得授权负责人及适用监管/合规审批。",
+          "bio.parasitoid（寄生性天敌保护与利用评估）：实施前须获得授权负责人及适用监管/合规审批。",
+          "bio.microbial_agent（微生物制剂评估）：实施前须获得授权负责人及适用监管/合规审批。",
+          "bio.resistant_variety（抗性品种与抗性治理）：实施前须获得授权负责人及适用监管/合规审批。",
+          "bio.ecological_control（生态调控与生境管理）：实施前须获得授权负责人及适用监管/合规审批。",
+          "bio.vector_control（媒介生物控制评估）：实施前须获得授权负责人及适用监管/合规审批。",
+          "审批必须由人类在引擎外完成并记录；本报告不表示已获批准。"
+        ],
+        "safety_status": "advisory_only"
+      },
+      "evidence_ids": [],
+      "artifact_refs": [],
+      "warnings": [],
+      "model_version": null,
+      "data_version": null,
+      "duration_ms": 686.0307000024477,
+      "error": null
+    }
+  }
+}

@@ -1,0 +1,48 @@
+# Local environments and editor state
+.venv/
+venv/
+.env
+.env.*
+.idea/
+.vscode/
+.zcode/
+
+# Python caches
+__pycache__/
+*.py[cod]
+.pytest_cache/
+.ruff_cache/
+.mypy_cache/
+
+# Downloaded and generated data
+data/raw/
+data/interim/
+data/processed/
+artifacts/public_data/
+artifacts/**/*.npz
+artifacts/**/*.csv
+artifacts/**/*.parquet
+artifacts/**/*.png
+artifacts/**/*.pt
+artifacts/**/*.pth
+artifacts/**/*.joblib
+
+# Agent runtime state
+artifacts/agent/cache/
+artifacts/agent/*.sqlite
+artifacts/agent/*.sqlite-*
+artifacts/agent/*.json
+artifacts/agent/*_stdout.txt
+
+# Keep curated reports and small demo artifacts
+!artifacts/report.md
+!artifacts/agent/report.md
+!artifacts/agent/demo_human.json
+!artifacts/agent/demo_plant.json
+!artifacts/agent/demo_rejected.json
+!artifacts/metrics/*.json
+!artifacts/metrics/run_metadata.json
+
+# OS files
+Thumbs.db
+Desktop.ini

@@ -1,0 +1,27 @@
+seed: 42
+device: auto
+batch_size: 32
+epochs: 30
+pretrain_epochs: 8
+learning_rate: 0.001
+weight_decay: 0.0001
+grad_clip: 1.0
+num_workers: 0
+
+data:
+  path: artifacts/demo_data.npz
+  train_ratio: 0.7
+  val_ratio: 0.15
+
+model:
+  d_model: 64
+  n_heads: 4
+  n_layers: 2
+  patch_len: 4
+  dropout: 0.1
+  quantiles: [0.1, 0.5, 0.9]
+  horizon: 8
+
+output:
+  dir: artifacts
+  checkpoint: artifacts/checkpoints/best.pt

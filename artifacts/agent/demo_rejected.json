@@ -1,0 +1,8 @@
+{
+  "task_id": "074c051b38b24fa6aa333e3d920d8f89",
+  "status": "rejected",
+  "domain": "human",
+  "intent": "governance",
+  "reason": "安全闸拒绝：请求涉及病原体设计或合成。仅支持高层治理决策、监测、风险评估与合规审查。",
+  "safety_status": "rejected_by_policy"
+}

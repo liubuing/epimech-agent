@@ -1,0 +1,37 @@
+{
+  "model": {
+    "mae": 311.16045979658765,
+    "rmse": 653.6422689258603,
+    "wape": 0.8909219156086357,
+    "interval_coverage": 0.8802083333333334,
+    "interval_width": 1393.493408203125,
+    "pinball": 128.6366729736328
+  },
+  "persistence_baseline": {
+    "mae": 348.8832676169113,
+    "rmse": 687.0606239310061,
+    "wape": 0.9989307423965558,
+    "interval_coverage": 0.0,
+    "interval_width": 0.0
+  },
+  "mechanism_only_baseline": {
+    "mae": 348.5003665089607,
+    "rmse": 687.8355119621513,
+    "wape": 0.9978344109770463,
+    "interval_coverage": 0.0,
+    "interval_width": 0.0
+  },
+  "neural_residual_baseline": {
+    "mae": 328.0294682780902,
+    "rmse": 593.8281832820577,
+    "wape": 0.9392216557510153,
+    "interval_coverage": 0.0,
+    "interval_width": 0.0
+  },
+  "n_test_predictions": 768,
+  "best_epoch": 12,
+  "best_val_loss": 0.8948747515678406,
+  "conformal_q": 696.7467041015625,
+  "checkpoint": "artifacts\\owid_run\\checkpoints\\best.pt",
+  "device": "cuda"
+}

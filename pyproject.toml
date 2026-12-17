@@ -1,0 +1,44 @@
+[build-system]
+requires = ["setuptools>=68", "wheel"]
+build-backend = "setuptools.build_meta"
+
+[project]
+name = "epifoundation"
+version = "0.1.0"
+description = "Mechanism-constrained spatiotemporal foundation model for human infectious diseases and plant pests"
+readme = "README.md"
+requires-python = ">=3.10"
+license = {text = "MIT"}
+authors = [{name = "EpiMech contributors"}]
+dependencies = [
+  "numpy>=1.26",
+  "pandas>=2.1",
+  "scipy>=1.11",
+  "scikit-learn>=1.3",
+  "torch>=2.2",
+  "PyYAML>=6.0",
+  "fastapi>=0.110",
+  "uvicorn>=0.27",
+  "matplotlib>=3.8",
+  "jsonschema>=4.20",
+  "requests>=2.31",
+]
+
+[project.optional-dependencies]
+dev = ["pytest>=8.0", "ruff>=0.6"]
+public = ["datasets>=2.19"]
+
+[project.scripts]
+epimech-train = "epifoundation.train:main"
+epimech-evaluate = "epifoundation.evaluate:main"
+epimech-serve = "epifoundation.api:main"
+epimech-agent = "epifoundation.agent.cli:main"
+epimech-sync = "epifoundation.agent.scheduler:main"
+
+[tool.setuptools.packages.find]
+where = ["src"]
+
+[tool.pytest.ini_options]
+testpaths = ["tests"]
+pythonpath = ["src"]
+addopts = "-q"

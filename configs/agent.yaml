@@ -1,0 +1,41 @@
+agent:
+  name: EpiMech-Agent
+  db_path: artifacts/agent/memory.sqlite
+  cache_dir: artifacts/agent/cache
+  permissions:
+    - data:sync
+    - evidence:read
+    - model:infer
+    - model:evaluate
+
+model:
+  checkpoint: artifacts/checkpoints/best.pt
+  device: cpu
+  trusted: false
+
+data:
+  default_path: artifacts/demo_data.npz
+  default_source: local
+  connectors:
+    - local
+    - synthetic
+    - owid
+    - nasa_power
+
+llm:
+  enabled: false
+  base_url: http://127.0.0.1:11434/v1
+  model: qwen2.5:7b-instruct
+  api_key_env: OPENAI_API_KEY
+  timeout_seconds: 30
+  temperature: 0.2
+
+governance:
+  knowledge_path: src/epifoundation/agent/knowledge/governance_options.yaml
+  require_approval: true
+
+reliability:
+  min_backtest_wape: 0.35
+  min_interval_coverage: 0.85
+  max_data_age_days: 30
+  auto_promote: false

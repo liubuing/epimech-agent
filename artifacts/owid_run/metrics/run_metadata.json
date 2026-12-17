@@ -1,0 +1,217 @@
+{
+  "feature_names": [
+    "observed_burden",
+    "tests",
+    "hospital",
+    "vaccinated",
+    "stringency",
+    "log_density",
+    "reserved",
+    "control_burden"
+  ],
+  "region_names": [
+    "United States",
+    "India",
+    "Brazil",
+    "Germany",
+    "France",
+    "Japan",
+    "South Africa",
+    "Australia",
+    "Canada",
+    "Italy",
+    "Spain",
+    "Mexico"
+  ],
+  "domains": [
+    0,
+    0,
+    0,
+    0,
+    0,
+    0,
+    0,
+    0,
+    0,
+    0,
+    0,
+    0
+  ],
+  "intervention_names": [
+    [
+      "stringency",
+      "vaccination",
+      "testing",
+      "hospital_load",
+      "reserved_1",
+      "reserved_2"
+    ],
+    [
+      "stringency",
+      "vaccination",
+      "testing",
+      "hospital_load",
+      "reserved_1",
+      "reserved_2"
+    ],
+    [
+      "stringency",
+      "vaccination",
+      "testing",
+      "hospital_load",
+      "reserved_1",
+      "reserved_2"
+    ],
+    [
+      "stringency",
+      "vaccination",
+      "testing",
+      "hospital_load",
+      "reserved_1",
+      "reserved_2"
+    ],
+    [
+      "stringency",
+      "vaccination",
+      "testing",
+      "hospital_load",
+      "reserved_1",
+      "reserved_2"
+    ],
+    [
+      "stringency",
+      "vaccination",
+      "testing",
+      "hospital_load",
+      "reserved_1",
+      "reserved_2"
+    ],
+    [
+      "stringency",
+      "vaccination",
+      "testing",
+      "hospital_load",
+      "reserved_1",
+      "reserved_2"
+    ],
+    [
+      "stringency",
+      "vaccination",
+      "testing",
+      "hospital_load",
+      "reserved_1",
+      "reserved_2"
+    ],
+    [
+      "stringency",
+      "vaccination",
+      "testing",
+      "hospital_load",
+      "reserved_1",
+      "reserved_2"
+    ],
+    [
+      "stringency",
+      "vaccination",
+      "testing",
+      "hospital_load",
+      "reserved_1",
+      "reserved_2"
+    ],
+    [
+      "stringency",
+      "vaccination",
+      "testing",
+      "hospital_load",
+      "reserved_1",
+      "reserved_2"
+    ],
+    [
+      "stringency",
+      "vaccination",
+      "testing",
+      "hospital_load",
+      "reserved_1",
+      "reserved_2"
+    ]
+  ],
+  "data_path": "D:\\biological\\传染病模型\\artifacts\\owid_sample.npz",
+  "best_epoch": 12,
+  "best_val_loss": 0.8948747515678406,
+  "pretrain_history": [
+    0.8473777174949646,
+    0.7599039673805237,
+    0.6977380514144897,
+    0.6689145565032959,
+    0.6681787967681885,
+    0.7079764604568481,
+    0.6092514395713806,
+    0.685110330581665
+  ],
+  "fine_tune_history": [
+    {
+      "epoch": 1,
+      "train_loss": 0.5854825973510742,
+      "val_loss": 0.9298710823059082
+    },
+    {
+      "epoch": 2,
+      "train_loss": 0.5566428899765015,
+      "val_loss": 0.9162682294845581
+    },
+    {
+      "epoch": 3,
+      "train_loss": 0.5439695119857788,
+      "val_loss": 0.9085071086883545
+    },
+    {
+      "epoch": 4,
+      "train_loss": 0.5368914604187012,
+      "val_loss": 0.903611421585083
+    },
+    {
+      "epoch": 5,
+      "train_loss": 0.5326534509658813,
+      "val_loss": 0.9004120826721191
+    },
+    {
+      "epoch": 6,
+      "train_loss": 0.5299990177154541,
+      "val_loss": 0.8982948064804077
+    },
+    {
+      "epoch": 7,
+      "train_loss": 0.5279200077056885,
+      "val_loss": 0.8968865275382996
+    },
+    {
+      "epoch": 8,
+      "train_loss": 0.526411771774292,
+      "val_loss": 0.8959610462188721
+    },
+    {
+      "epoch": 9,
+      "train_loss": 0.525646984577179,
+      "val_loss": 0.8953818082809448
+    },
+    {
+      "epoch": 10,
+      "train_loss": 0.5249650478363037,
+      "val_loss": 0.895056962966919
+    },
+    {
+      "epoch": 11,
+      "train_loss": 0.5247501730918884,
+      "val_loss": 0.8949114084243774
+    },
+    {
+      "epoch": 12,
+      "train_loss": 0.5247201919555664,
+      "val_loss": 0.8948747515678406
+    }
+  ],
+  "conformal_q": 696.7467041015625,
+  "device": "cuda",
+  "torch_version": "2.12.0+cu130",
+  "python_version": "3.14.5"
+}

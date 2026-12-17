@@ -1,0 +1,367 @@
+{
+  "feature_names": [
+    "observed_burden",
+    "temperature",
+    "humidity",
+    "rainfall",
+    "mobility_or_trade",
+    "host_susceptibility",
+    "reporting_capacity",
+    "control_burden"
+  ],
+  "region_names": [
+    "region_00",
+    "region_01",
+    "region_02",
+    "region_03",
+    "region_04",
+    "region_05",
+    "region_06",
+    "region_07",
+    "region_08",
+    "region_09",
+    "region_10",
+    "region_11",
+    "region_12",
+    "region_13",
+    "region_14",
+    "region_15",
+    "region_16",
+    "region_17"
+  ],
+  "domains": [
+    0,
+    0,
+    0,
+    0,
+    0,
+    0,
+    0,
+    0,
+    1,
+    1,
+    1,
+    1,
+    2,
+    2,
+    2,
+    2,
+    2,
+    2
+  ],
+  "intervention_names": [
+    [
+      "testing",
+      "isolation",
+      "masking",
+      "vaccination",
+      "mobility_control",
+      "treatment"
+    ],
+    [
+      "testing",
+      "isolation",
+      "masking",
+      "vaccination",
+      "mobility_control",
+      "treatment"
+    ],
+    [
+      "testing",
+      "isolation",
+      "masking",
+      "vaccination",
+      "mobility_control",
+      "treatment"
+    ],
+    [
+      "testing",
+      "isolation",
+      "masking",
+      "vaccination",
+      "mobility_control",
+      "treatment"
+    ],
+    [
+      "testing",
+      "isolation",
+      "masking",
+      "vaccination",
+      "mobility_control",
+      "treatment"
+    ],
+    [
+      "testing",
+      "isolation",
+      "masking",
+      "vaccination",
+      "mobility_control",
+      "treatment"
+    ],
+    [
+      "testing",
+      "isolation",
+      "masking",
+      "vaccination",
+      "mobility_control",
+      "treatment"
+    ],
+    [
+      "testing",
+      "isolation",
+      "masking",
+      "vaccination",
+      "mobility_control",
+      "treatment"
+    ],
+    [
+      "vaccination",
+      "isolation",
+      "culling",
+      "movement_control",
+      "sanitation",
+      "treatment"
+    ],
+    [
+      "vaccination",
+      "isolation",
+      "culling",
+      "movement_control",
+      "sanitation",
+      "treatment"
+    ],
+    [
+      "vaccination",
+      "isolation",
+      "culling",
+      "movement_control",
+      "sanitation",
+      "treatment"
+    ],
+    [
+      "vaccination",
+      "isolation",
+      "culling",
+      "movement_control",
+      "sanitation",
+      "treatment"
+    ],
+    [
+      "chemical_control",
+      "biological_control",
+      "resistant_variety",
+      "sanitation",
+      "vector_control",
+      "irrigation_management"
+    ],
+    [
+      "chemical_control",
+      "biological_control",
+      "resistant_variety",
+      "sanitation",
+      "vector_control",
+      "irrigation_management"
+    ],
+    [
+      "chemical_control",
+      "biological_control",
+      "resistant_variety",
+      "sanitation",
+      "vector_control",
+      "irrigation_management"
+    ],
+    [
+      "chemical_control",
+      "biological_control",
+      "resistant_variety",
+      "sanitation",
+      "vector_control",
+      "irrigation_management"
+    ],
+    [
+      "chemical_control",
+      "biological_control",
+      "resistant_variety",
+      "sanitation",
+      "vector_control",
+      "irrigation_management"
+    ],
+    [
+      "chemical_control",
+      "biological_control",
+      "resistant_variety",
+      "sanitation",
+      "vector_control",
+      "irrigation_management"
+    ]
+  ],
+  "data_path": "D:\\biological\\传染病模型\\artifacts\\demo_data.npz",
+  "best_epoch": 30,
+  "best_val_loss": 0.07796443972671241,
+  "pretrain_history": [
+    1.1020604496571555,
+    1.0337836920325436,
+    1.0088665841230706,
+    1.0050899324132436,
+    1.0116635649951535,
+    1.0028751109963032,
+    1.0080299929006775,
+    1.0093071531893603
+  ],
+  "fine_tune_history": [
+    {
+      "epoch": 1,
+      "train_loss": 0.39494589460429863,
+      "val_loss": 0.21842493874984875
+    },
+    {
+      "epoch": 2,
+      "train_loss": 0.19847593245221606,
+      "val_loss": 0.18721806375603928
+    },
+    {
+      "epoch": 3,
+      "train_loss": 0.17306923510423347,
+      "val_loss": 0.1475563590463839
+    },
+    {
+      "epoch": 4,
+      "train_loss": 0.1483453447694209,
+      "val_loss": 0.13644311354871383
+    },
+    {
+      "epoch": 5,
+      "train_loss": 0.13050783169803334,
+      "val_loss": 0.11437577231411349
+    },
+    {
+      "epoch": 6,
+      "train_loss": 0.11888763597652094,
+      "val_loss": 0.10423487633989569
+    },
+    {
+      "epoch": 7,
+      "train_loss": 0.11287707979999372,
+      "val_loss": 0.09736229583882448
+    },
+    {
+      "epoch": 8,
+      "train_loss": 0.11217542593158893,
+      "val_loss": 0.1044460884050319
+    },
+    {
+      "epoch": 9,
+      "train_loss": 0.10804811197875151,
+      "val_loss": 0.09417425592740376
+    },
+    {
+      "epoch": 10,
+      "train_loss": 0.10171655042847591,
+      "val_loss": 0.09301127310384784
+    },
+    {
+      "epoch": 11,
+      "train_loss": 0.10221416258545064,
+      "val_loss": 0.09861659075607333
+    },
+    {
+      "epoch": 12,
+      "train_loss": 0.10203658155540922,
+      "val_loss": 0.08970593255862855
+    },
+    {
+      "epoch": 13,
+      "train_loss": 0.09824386150089663,
+      "val_loss": 0.08716932226691329
+    },
+    {
+      "epoch": 14,
+      "train_loss": 0.09412193231618227,
+      "val_loss": 0.08974110348182812
+    },
+    {
+      "epoch": 15,
+      "train_loss": 0.09369234329284128,
+      "val_loss": 0.08961391919537594
+    },
+    {
+      "epoch": 16,
+      "train_loss": 0.0950854967779188,
+      "val_loss": 0.08241991829453853
+    },
+    {
+      "epoch": 17,
+      "train_loss": 0.09130518305212704,
+      "val_loss": 0.08218984475784134
+    },
+    {
+      "epoch": 18,
+      "train_loss": 0.09155588574818711,
+      "val_loss": 0.08026773626344245
+    },
+    {
+      "epoch": 19,
+      "train_loss": 0.0888138395636829,
+      "val_loss": 0.07948967605306391
+    },
+    {
+      "epoch": 20,
+      "train_loss": 0.08878141763939787,
+      "val_loss": 0.07892325703512158
+    },
+    {
+      "epoch": 21,
+      "train_loss": 0.08924142393603254,
+      "val_loss": 0.0794349914057213
+    },
+    {
+      "epoch": 22,
+      "train_loss": 0.08673985936303637,
+      "val_loss": 0.07954026392677374
+    },
+    {
+      "epoch": 23,
+      "train_loss": 0.08733014417673225,
+      "val_loss": 0.07857543975114822
+    },
+    {
+      "epoch": 24,
+      "train_loss": 0.08742509748953492,
+      "val_loss": 0.07814020009940131
+    },
+    {
+      "epoch": 25,
+      "train_loss": 0.08645828713232012,
+      "val_loss": 0.07863172365908037
+    },
+    {
+      "epoch": 26,
+      "train_loss": 0.0864827431627174,
+      "val_loss": 0.07814468992383856
+    },
+    {
+      "epoch": 27,
+      "train_loss": 0.08732217283391241,
+      "val_loss": 0.07813689713938195
+    },
+    {
+      "epoch": 28,
+      "train_loss": 0.08586580717741553,
+      "val_loss": 0.07797199553042128
+    },
+    {
+      "epoch": 29,
+      "train_loss": 0.08563714418838274,
+      "val_loss": 0.07796609192563776
+    },
+    {
+      "epoch": 30,
+      "train_loss": 0.08583417646030882,
+      "val_loss": 0.07796443972671241
+    }
+  ],
+  "conformal_q": 0.17415902018547058,
+  "device": "cuda",
+  "torch_version": "2.12.0+cu130",
+  "python_version": "3.14.5"
+}
