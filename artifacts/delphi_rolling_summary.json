@@ -1,0 +1,51 @@
+{
+  "2022-23": {
+    "teacher_wis": 35.90685257250589,
+    "hybrid_wis": 13.382626059753678,
+    "hybrid_mae": 11.458872955807585,
+    "hybrid_coverage_90": 0.4444070080862534,
+    "hybrid_coverage_95": 0.49090296495956875,
+    "persistence_wis": 8.690363898431515,
+    "hybrid_configuration": {
+      "mode": "count",
+      "model_weight": 0.75,
+      "interval_scale": 3.0,
+      "validation_metrics": {
+        "wis": 31.22117116594824,
+        "mae": 33.08720032407012,
+        "rmse": 62.8040557711938,
+        "coverage_50": 0.22338274932614555,
+        "coverage_90": 0.511455525606469,
+        "coverage_95": 0.5653638814016172
+      }
+    },
+    "relative_wis_vs_official": 0.42645419561847425
+  },
+  "2023-24": {
+    "teacher_wis": 121.43381982251448,
+    "hybrid_wis": 42.32169657595809,
+    "hybrid_mae": 36.83081522077161,
+    "hybrid_coverage_90": 0.6491745283018868,
+    "hybrid_coverage_95": 0.7399764150943396,
+    "persistence_wis": 65.47523584835372,
+    "hybrid_configuration": {
+      "mode": "ratio",
+      "model_weight": 0.25,
+      "interval_scale": 0.5,
+      "validation_metrics": {
+        "wis": 7.755940112850594,
+        "mae": 6.7503990706334,
+        "rmse": 11.610920978679548,
+        "coverage_50": 0.30997304582210244,
+        "coverage_90": 0.5801886792452831,
+        "coverage_95": 0.6438679245283019
+      }
+    },
+    "relative_wis_vs_official": null
+  },
+  "mean": {
+    "teacher_wis": 78.67033619751018,
+    "hybrid_wis": 27.852161317855884,
+    "persistence_wis": 37.08279987339262
+  }
+}

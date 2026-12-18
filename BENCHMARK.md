@@ -114,6 +114,18 @@ Because the FluSight manuscript archive ends in 2023, a second real-data benchma
 
 The decline-period validation split is the current default. It makes the validation regime much closer to the test decline and improves the hybrid substantially: WIS drops from 82.36 under the old rising-validation split to 42.32, now beating persistence (65.48). The neural teacher remains weak, and distillation still under-covers, so the explicit hybrid is the preferred Delphi model. The old rising-validation results are retained in `artifacts/delphi_ensemble_ablation.json` for comparison.
 
+### Rolling decline-season validation
+
+The same decline-validation protocol was run for two test seasons:
+
+| Test season | Teacher WIS | Hybrid WIS | Persistence WIS | Hybrid MAE | Coverage 90% | Coverage 95% |
+|---|---:|---:|---:|---:|---:|---:|
+| 2022–23 | 35.91 | 13.38 | 8.69 | 11.46 | 0.444 | 0.491 |
+| 2023–24 | 121.43 | 42.32 | 65.48 | 36.83 | 0.649 | 0.740 |
+| **Mean** | **78.67** | **27.85** | **37.08** | — | — | — |
+
+The hybrid is consistently much better than the neural teacher and better than persistence on average, but it does not beat persistence in both individual seasons. Interval coverage remains below nominal. This supports the hybrid as the default Delphi research model while keeping persistence as a mandatory baseline and coverage limitation explicit. Full summary: `artifacts/delphi_rolling_summary.json`.
+
 ## 6. Distributional persistence hybrid
 
 A separate hybrid benchmark implements the three-step strategy:
@@ -274,6 +286,9 @@ The LANL Dante repository contains a reduced demonstration `dat.Rdata` for 9 sta
 - `artifacts/delphi_decline_benchmark/metrics.json`
 - `artifacts/delphi_decline_hybrid/metrics.json`
 - `artifacts/delphi_decline_distill_auto/metrics.json`
+- `artifacts/delphi_2023_benchmark/metrics.json`
+- `artifacts/delphi_2023_hybrid/metrics.json`
+- `artifacts/delphi_rolling_summary.json`
 - `artifacts/amm_audit.json`
 - `artifacts/dante_audit.json`
 - `artifacts/owid_full_run/metrics/metrics.json`

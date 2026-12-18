@@ -42,6 +42,15 @@ SPLIT_RANGES = {
     "calibration": ("2024-01-01", "2024-02-05"),
     "test": ("2024-02-12", "2024-04-22"),
 }
+SPLIT_PROFILES = {
+    "decline_2024": SPLIT_RANGES,
+    "decline_2023": {
+        "train": ("2021-01-25", "2021-12-20"),
+        "validation": ("2022-02-14", "2022-05-16"),
+        "calibration": ("2023-01-02", "2023-02-06"),
+        "test": ("2023-02-13", "2023-05-15"),
+    },
+}
 
 
 def fetch_chunk(start: str, end: str, raw_dir: Path, force: bool = False) -> Path:
@@ -108,6 +117,7 @@ def main() -> None:
     parser = argparse.ArgumentParser()
     parser.add_argument("--raw-dir", default="data/raw/delphi_flu")
     parser.add_argument("--output", default="artifacts/delphi_flu_data.npz")
+    parser.add_argument("--profile", choices=list(SPLIT_PROFILES), default="decline_2024")
     parser.add_argument("--force", action="store_true")
     args = parser.parse_args()
 
@@ -136,7 +146,7 @@ def main() -> None:
         history_len=52,
         horizon=4,
         reporting_delay_days=7,
-        split_ranges=SPLIT_RANGES,
+        split_ranges=SPLIT_PROFILES[args.profile],
         drop_missing_targets=True,
         fill_leading_missing=True,
     )
@@ -153,7 +163,7 @@ def main() -> None:
             [
                 "Weekly counts are approximated as Saturday seven-day-average daily admissions multiplied by seven.",
                 "The API provides revised values with issue dates; this is not a complete as-of archive.",
-                "No official FluSight baseline exists for the 2023-24 test season; compare against persistence and seasonal naive.",
+                f"No official FluSight baseline exists for the {args.profile.replace('decline_', '20')} test season; compare against persistence and seasonal naive.",
             ]
         )
     )

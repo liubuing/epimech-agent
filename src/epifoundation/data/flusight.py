@@ -342,7 +342,7 @@ def prepare_flusight_dataset(
         filled_counts = filled_counts.fillna(0.0)
     filled_counts = filled_counts.to_numpy(dtype=np.float64)
     log_counts = np.log1p(filled_counts)
-    log_trend = np.full_like(log_counts, np.nan, dtype=np.float64)
+    log_trend = np.zeros_like(log_counts, dtype=np.float64)
     log_trend[4:] = log_counts[4:] - log_counts[:-4]
     missing = counts.isna().to_numpy(dtype=bool)
 
