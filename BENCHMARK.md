@@ -186,6 +186,19 @@ On Delphi the student improves WIS relative to teacher and hybrid, but again col
 
 Artifacts: `artifacts/flusight_distill_cap/` and `artifacts/delphi_distill/`.
 
+### Coverage-aware distillation
+
+The distillation objective was extended with an explicit validation penalty for 90%/95% under-coverage, a stronger interval-width loss, and a larger student residual scale.
+
+| Dataset / student | WIS | MAE | Coverage 50% | Coverage 90% | Coverage 95% |
+|---|---:|---:|---:|---:|---:|
+| FluSight, coverage weight 500 | 34.84 | 27.28 | 0.345 | 0.938 | 0.998 |
+| Delphi, coverage weight 50 | 134.95 | 139.30 | 0.268 | 0.814 | 0.969 |
+
+Coverage-aware distillation materially improves FluSight interval reliability at a moderate WIS cost, but it is too aggressive on Delphi and selects poor early checkpoints. The explicit hybrid remains the default uncertainty model; coverage-aware distillation is retained as an optional research branch.
+
+Artifacts: `artifacts/flusight_distill_coverage500/` and `artifacts/delphi_distill_coverage50/`.
+
 ## 9. OWID cross-dataset supplementary run
 
 Public compact OWID data were converted to weekly cases per 10,000 for 12 countries, with 52 weeks history and 8 weeks horizon, and trained with time-order split after fixing backward interpolation and future-control leakage.
@@ -241,6 +254,8 @@ The LANL Dante repository contains a reduced demonstration `dat.Rdata` for 9 sta
 - `artifacts/delphi_regime_knn/metrics.json`
 - `artifacts/flusight_distill_cap/metrics.json`
 - `artifacts/delphi_distill/metrics.json`
+- `artifacts/flusight_distill_coverage500/metrics.json`
+- `artifacts/delphi_distill_coverage50/metrics.json`
 - `artifacts/amm_audit.json`
 - `artifacts/dante_audit.json`
 - `artifacts/owid_full_run/metrics/metrics.json`

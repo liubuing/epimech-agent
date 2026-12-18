@@ -50,6 +50,7 @@ python scripts/sync_agent_data.py \
 - distributional persistence hybrid：FluSight 验证集选择 `rate` 残差、神经权重 0.5、区间缩放 5.0；测试 WIS 27.32、relative WIS 0.871，优于官方 baseline 31.35，但 90% 覆盖仅 43.1%；Delphi 选择纯 persistence + ratio 分位数，WIS 82.36、90% 覆盖 97.9%；
 - Regime KNN：用水平、趋势、季节和人口寻找相似状态；FluSight WIS 55.10、Delphi WIS 158.20，均差于现有 hybrid，已作为负结果记录；
 - Hybrid 蒸馏：学生模型学习 hybrid 软分位数并加入区间宽度损失；FluSight 学生 WIS 28.71（hybrid 27.32）但 90% 覆盖仅 41.4%；Delphi 学生 WIS 70.95（hybrid 82.36）但 90% 覆盖仅 38.0%；蒸馏改善 WIS，但仍未解决覆盖可靠性；
+- Coverage-aware 蒸馏：加入 90%/95% 覆盖惩罚后，FluSight 学生 WIS 34.84、90%/95% 覆盖 93.8%/99.8%，可靠性明显改善；Delphi 同样设置过强，WIS 134.95，默认仍使用显式 hybrid；
 - OWID 补充运行：MAE 17.44，持续性基线 17.58，WAPE 99.4%，仍是弱压力测试。
 
 复现命令：

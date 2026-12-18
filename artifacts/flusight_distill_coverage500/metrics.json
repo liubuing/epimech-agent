@@ -1,0 +1,121 @@
+{
+  "benchmark": "hybrid_distillation",
+  "hybrid_configuration": {
+    "mode": "rate",
+    "model_weight": 0.5,
+    "interval_scale": 5.0,
+    "validation_metrics": {
+      "wis": 184.91854433982573,
+      "mae": 196.5201550172181,
+      "rmse": 354.2729523262628,
+      "coverage_50": 0.31761006289308175,
+      "coverage_90": 0.4925314465408805,
+      "coverage_95": 0.5334119496855346
+    }
+  },
+  "training": {
+    "history": [
+      {
+        "epoch": 1,
+        "train_loss": 7.058987140655518,
+        "validation_wis": 230.25649055833438,
+        "validation_coverage_90": 0.25707547169811323,
+        "validation_coverage_95": 0.3046383647798742,
+        "validation_objective": 874.3995723193406
+      },
+      {
+        "epoch": 2,
+        "train_loss": 3.3219785690307617,
+        "validation_wis": 230.74385868039442,
+        "validation_coverage_90": 0.20007861635220126,
+        "validation_coverage_95": 0.24135220125786164,
+        "validation_objective": 935.028449875363
+      },
+      {
+        "epoch": 3,
+        "train_loss": 2.33874249458313,
+        "validation_wis": 234.27381573193898,
+        "validation_coverage_90": 0.18474842767295596,
+        "validation_coverage_95": 0.20086477987421383,
+        "validation_objective": 966.467211958354
+      },
+      {
+        "epoch": 4,
+        "train_loss": 1.6892292499542236,
+        "validation_wis": 238.4838672033112,
+        "validation_coverage_90": 0.13679245283018868,
+        "validation_coverage_95": 0.16784591194968554,
+        "validation_objective": 1011.164684813374
+      },
+      {
+        "epoch": 5,
+        "train_loss": 1.2428358793258667,
+        "validation_wis": 244.27393502215656,
+        "validation_coverage_90": 0.10613207547169812,
+        "validation_coverage_95": 0.13679245283018868,
+        "validation_objective": 1047.811670871213
+      },
+      {
+        "epoch": 6,
+        "train_loss": 1.0866601467132568,
+        "validation_wis": 247.4429972797176,
+        "validation_coverage_90": 0.0805817610062893,
+        "validation_coverage_95": 0.11988993710691824,
+        "validation_objective": 1072.207148223114
+      },
+      {
+        "epoch": 7,
+        "train_loss": 1.0135934352874756,
+        "validation_wis": 247.25510770449375,
+        "validation_coverage_90": 0.07507861635220126,
+        "validation_coverage_95": 0.10377358490566038,
+        "validation_objective": 1082.829007075563
+      }
+    ],
+    "best_epoch": 1,
+    "best_validation_objective": 874.3995723193406,
+    "coverage_weight": 500.0,
+    "width_loss_weight": 0.7,
+    "student_residual_scale": 8.0
+  },
+  "test_metrics": {
+    "student": {
+      "wis": 34.83782969316901,
+      "mae": 27.27792302703265,
+      "rmse": 48.929684972946376,
+      "coverage_50": 0.3450134770889488,
+      "coverage_90": 0.9376684636118598,
+      "coverage_95": 0.9983153638814016
+    },
+    "teacher": {
+      "wis": 35.734456412553676,
+      "mae": 36.21656267541124,
+      "rmse": 62.997908674870985,
+      "coverage_50": 0.006738544474393531,
+      "coverage_90": 0.016846361185983826,
+      "coverage_95": 0.020889487870619946
+    },
+    "hybrid": {
+      "wis": 27.317112122936617,
+      "mae": 15.119171283362066,
+      "rmse": 28.53556120944625,
+      "coverage_50": 0.29346361185983827,
+      "coverage_90": 0.4309299191374663,
+      "coverage_95": 0.48180592991913745
+    },
+    "persistence": {
+      "wis": 8.730458221024259,
+      "mae": 8.730458221024259,
+      "rmse": 16.134187138159902,
+      "coverage_50": 0.09871967654986523,
+      "coverage_90": 0.09871967654986523,
+      "coverage_95": 0.09871967654986523
+    }
+  },
+  "n_test_windows": 14,
+  "n_test_predictions": 2968,
+  "data_path": "D:\\biological\\传染病模型\\artifacts\\flusight_data.npz",
+  "teacher_checkpoint": "D:\\biological\\传染病模型\\artifacts\\flusight_benchmark\\checkpoints\\epimech_fm.pt",
+  "student_checkpoint": "D:\\biological\\传染病模型\\artifacts\\flusight_distill_coverage500\\student.pt",
+  "device": "cuda"
+}

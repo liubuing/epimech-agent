@@ -116,6 +116,9 @@ def train_student(
     epochs: int = 30,
     learning_rate: float = 1e-3,
     patience: int = 6,
+    coverage_weight: float = 200.0,
+    width_loss_weight: float = 0.5,
+    student_residual_scale: float = 5.0,
 ) -> tuple[EpiMechFoundation, Normalizer, dict[str, Any]]:
     checkpoint = load_checkpoint(checkpoint_path, map_location=device)
     config = EpiMechConfig(**checkpoint["config"])
@@ -140,13 +143,13 @@ def train_student(
     loader = DataLoader(dataset, batch_size=32, shuffle=True)
     validation_loader = _loader(arrays, validation_indices, normalizer)
 
-    student_config = replace(config, residual_scale=max(float(config.residual_scale), 2.0))
+    student_config = replace(config, residual_scale=max(float(config.residual_scale), float(student_residual_scale)))
     student = EpiMechFoundation(student_config).to(device)
     student.load_state_dict(checkpoint["model_state_dict"])
     student.set_target_scaling(normalizer.target_mean, normalizer.target_std)
     optimizer = torch.optim.AdamW(student.parameters(), lr=learning_rate, weight_decay=1e-4)
     quantiles = tuple(float(value) for value in config.quantiles)
-    best_wis = float("inf")
+    best_objective = float("inf")
     best_state: dict[str, torch.Tensor] | None = None
     best_epoch = 0
     stale = 0
@@ -164,7 +167,7 @@ def train_student(
             distill = soft_pinball_loss(output["quantiles"], batch["soft_target"], quantiles)
             width = interval_width_loss(output["quantiles"], batch["soft_target"], quantiles)
             ground_truth = pinball_loss(output["quantiles"], batch["target"], quantiles)
-            loss = 0.7 * distill + 0.3 * width + 0.2 * ground_truth
+            loss = 0.6 * distill + float(width_loss_weight) * width + 0.2 * ground_truth
             optimizer.zero_grad(set_to_none=True)
             loss.backward()
             torch.nn.utils.clip_grad_norm_(student.parameters(), 1.0)
@@ -176,10 +179,26 @@ def train_student(
         validation_rate, _ = _predict_quantiles(student, validation_loader, normalizer, device)
         validation_counts = validation_rate * population_scale[..., None]
         validation_metrics = _score(validation_counts, validation_actual)
-        history.append({"epoch": epoch + 1, "train_loss": train_loss / max(count, 1), "validation_wis": validation_metrics["wis"]})
-        print(f"[distill] epoch {epoch + 1:02d}/{epochs} train={history[-1]['train_loss']:.5f} val_wis={validation_metrics['wis']:.4f}")
-        if validation_metrics["wis"] < best_wis:
-            best_wis = validation_metrics["wis"]
+        under_90 = max(0.0, 0.9 - validation_metrics["coverage_90"])
+        under_95 = max(0.0, 0.95 - validation_metrics["coverage_95"])
+        objective = validation_metrics["wis"] + float(coverage_weight) * (under_90 + under_95)
+        history.append(
+            {
+                "epoch": epoch + 1,
+                "train_loss": train_loss / max(count, 1),
+                "validation_wis": validation_metrics["wis"],
+                "validation_coverage_90": validation_metrics["coverage_90"],
+                "validation_coverage_95": validation_metrics["coverage_95"],
+                "validation_objective": objective,
+            }
+        )
+        print(
+            f"[distill] epoch {epoch + 1:02d}/{epochs} train={history[-1]['train_loss']:.5f} "
+            f"val_wis={validation_metrics['wis']:.4f} cov90={validation_metrics['coverage_90']:.3f} "
+            f"cov95={validation_metrics['coverage_95']:.3f} objective={objective:.4f}"
+        )
+        if objective < best_objective:
+            best_objective = objective
             best_epoch = epoch + 1
             best_state = {key: value.detach().cpu().clone() for key, value in student.state_dict().items()}
             stale = 0
@@ -192,7 +211,14 @@ def train_student(
         raise RuntimeError("Distillation did not produce a validation-selected checkpoint.")
     student.load_state_dict(best_state)
     student.eval()
-    return student, normalizer, {"history": history, "best_epoch": best_epoch, "best_validation_wis": best_wis}
+    return student, normalizer, {
+        "history": history,
+        "best_epoch": best_epoch,
+        "best_validation_objective": best_objective,
+        "coverage_weight": float(coverage_weight),
+        "width_loss_weight": float(width_loss_weight),
+        "student_residual_scale": float(student_residual_scale),
+    }
 
 
 def run_distillation(
@@ -202,12 +228,24 @@ def run_distillation(
     output_dir: str | Path,
     device_value: str = "auto",
     epochs: int = 30,
+    coverage_weight: float = 200.0,
+    width_loss_weight: float = 0.5,
+    student_residual_scale: float = 5.0,
 ) -> dict[str, Any]:
     device = torch.device("cuda" if torch.cuda.is_available() else "cpu") if device_value == "auto" else torch.device(device_value)
     arrays = load_arrays(data_path)
     hybrid_metrics = json.loads(Path(hybrid_metrics_path).read_text(encoding="utf-8"))
     configuration = hybrid_metrics["selected_configuration"]
-    student, normalizer, training = train_student(arrays, checkpoint_path, configuration, device, epochs=epochs)
+    student, normalizer, training = train_student(
+        arrays,
+        checkpoint_path,
+        configuration,
+        device,
+        epochs=epochs,
+        coverage_weight=coverage_weight,
+        width_loss_weight=width_loss_weight,
+        student_residual_scale=student_residual_scale,
+    )
 
     checkpoint = load_checkpoint(checkpoint_path, map_location=device)
     teacher = EpiMechFoundation(EpiMechConfig(**checkpoint["config"])).to(device)
@@ -299,7 +337,7 @@ def run_distillation(
     ]
     for name, values in metrics.items():
         lines.append(f"| {name} | {values['wis']:.4f} | {values['mae']:.4f} | {values['coverage_50']:.4f} | {values['coverage_90']:.4f} | {values['coverage_95']:.4f} |")
-    lines.extend(["", "Student selection used validation WIS only; the test split was scored once."])
+    lines.extend(["", "Student selection used a validation objective combining WIS and 90%/95% coverage penalties; the test split was scored once."])
     (output_dir / "benchmark_report.md").write_text("\n".join(lines) + "\n", encoding="utf-8")
     return result
 
@@ -312,8 +350,21 @@ def main() -> None:
     parser.add_argument("--output-dir", required=True)
     parser.add_argument("--device", default="auto")
     parser.add_argument("--epochs", type=int, default=30)
+    parser.add_argument("--coverage-weight", type=float, default=200.0)
+    parser.add_argument("--width-loss-weight", type=float, default=0.5)
+    parser.add_argument("--student-residual-scale", type=float, default=5.0)
     args = parser.parse_args()
-    result = run_distillation(args.data, args.checkpoint, args.hybrid_metrics, args.output_dir, args.device, args.epochs)
+    result = run_distillation(
+        args.data,
+        args.checkpoint,
+        args.hybrid_metrics,
+        args.output_dir,
+        args.device,
+        args.epochs,
+        coverage_weight=args.coverage_weight,
+        width_loss_weight=args.width_loss_weight,
+        student_residual_scale=args.student_residual_scale,
+    )
     print(json.dumps({key: value for key, value in result.items() if key != "training"}, ensure_ascii=False, indent=2))
 
 

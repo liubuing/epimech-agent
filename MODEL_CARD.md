@@ -168,6 +168,7 @@ FluSight 2021–22/2022–23 论文固定版本，53 个州/DC/PR/VI 地点，23
 - distributional persistence hybrid：FluSight WIS 27.32、relative WIS 0.871，但 90% 覆盖 0.431；Delphi WIS 82.36、90% 覆盖 0.979。显示 WIS 与覆盖仍存在 Regime 取舍。
 - Regime KNN：FluSight WIS 55.10、Delphi WIS 158.20，未超过 hybrid 或 persistence，仅作为负结果保留。
 - Hybrid 蒸馏：FluSight 学生 WIS 28.71、90% 覆盖 0.414；Delphi 学生 WIS 70.95、90% 覆盖 0.380。WIS 改善但覆盖仍不可靠，暂不替代显式 hybrid。
+- Coverage-aware 蒸馏：FluSight WIS 34.84、90%/95% 覆盖 0.938/0.998；Delphi WIS 134.95，过强惩罚导致点预测恶化。仅作为可选分支。
 
 该负结果已记录在 `BENCHMARK.md`，不将合成数据指标或 Agent 指标包装成真实世界效果。
 
