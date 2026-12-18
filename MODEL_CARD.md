@@ -162,6 +162,7 @@ FluSight 2021–22/2022–23 论文固定版本，53 个州/DC/PR/VI 地点，23
 - 简单 persistence：WIS 8.73，MAE 8.73；
 - 配对 relative WIS：1.235，**模型尚未超过强基线**；合成预训练未带来改善；
 - 锚点残差负消融：校准期快速下降导致锚点误差大，WIS 91.16，默认关闭。
+- 校准 Regime 消融：pooled calibration WIS 129.64，relative scaling 38.58，log-space 43.69；默认绝对校准 WIS 38.72。
 
 该负结果已记录在 `BENCHMARK.md`，不将合成数据指标或 Agent 指标包装成真实世界效果。
 

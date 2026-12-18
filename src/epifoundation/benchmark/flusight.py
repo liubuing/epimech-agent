@@ -451,14 +451,16 @@ def calibrate_split_conformal(
     target: np.ndarray,
     *,
     median_coverage: float = 0.9,
+    scale_mode: str = "absolute",
+    scale_floor: float = 0.05,
 ) -> tuple[dict[str, Any], np.ndarray]:
     """Fit CQR corrections independently by horizon and symmetric quantile pair.
 
     Each pair ``(q, 1-q)`` uses the nonconformity score
-    ``max(lower - y, y - upper)``.  Each horizon receives a calibration-only
-    median bias shift, followed by pair-specific finite-sample interval
-    corrections.  Corrections are non-negative, so calibration can only widen
-    an interval around the bias-adjusted median.
+    ``max(lower - y, y - upper)``.  In ``relative`` mode the score is divided
+    by a prediction-level scale so that high-incidence calibration periods do
+    not dominate interval corrections at low incidence.  The median is left
+    unchanged and corrections can only widen the interval.
     """
 
     quantiles = np.asarray(quantiles, dtype=np.float64)
@@ -469,6 +471,10 @@ def calibrate_split_conformal(
         raise ValueError("Calibration requires four forecast horizons.")
     if not 0.0 < median_coverage < 1.0:
         raise ValueError("calibration.median_coverage must be in (0, 1).")
+    if scale_mode not in {"absolute", "relative", "log"}:
+        raise ValueError("scale_mode must be 'absolute', 'relative', or 'log'.")
+    if scale_floor <= 0:
+        raise ValueError("scale_floor must be positive.")
 
     adjusted = quantiles.copy()
     pair_records: list[dict[str, Any]] = []
@@ -484,10 +490,26 @@ def calibrate_split_conformal(
             lower = shifted[:, :, lower_index]
             upper = shifted[:, :, upper_index]
             truth = target[:, horizon, :]
-            scores = np.maximum(lower - truth, truth - upper)
-            correction, rank, count = _conformal_order_statistic(scores, alpha)
-            adjusted[:, horizon, :, lower_index] = np.maximum(lower - correction, 0.0)
-            adjusted[:, horizon, :, upper_index] = np.maximum(upper + correction, 0.0)
+            if scale_mode == "relative":
+                scale = np.maximum(np.abs(0.5 * (lower + upper)), float(scale_floor))
+                scores = np.maximum(lower - truth, truth - upper) / scale
+                correction_factor, rank, count = _conformal_order_statistic(scores, alpha)
+                adjusted[:, horizon, :, lower_index] = np.maximum(lower - correction_factor * scale, 0.0)
+                adjusted[:, horizon, :, upper_index] = np.maximum(upper + correction_factor * scale, 0.0)
+                correction_value = correction_factor
+            elif scale_mode == "log":
+                log_lower = np.log1p(np.maximum(lower, 0.0))
+                log_upper = np.log1p(np.maximum(upper, 0.0))
+                log_truth = np.log1p(np.maximum(truth, 0.0))
+                scores = np.maximum(log_lower - log_truth, log_truth - log_upper)
+                correction_value, rank, count = _conformal_order_statistic(scores, alpha)
+                adjusted[:, horizon, :, lower_index] = np.maximum(np.expm1(np.maximum(log_lower - correction_value, 0.0)), 0.0)
+                adjusted[:, horizon, :, upper_index] = np.maximum(np.expm1(log_upper + correction_value), 0.0)
+            else:
+                scores = np.maximum(lower - truth, truth - upper)
+                correction_value, rank, count = _conformal_order_statistic(scores, alpha)
+                adjusted[:, horizon, :, lower_index] = np.maximum(lower - correction_value, 0.0)
+                adjusted[:, horizon, :, upper_index] = np.maximum(upper + correction_value, 0.0)
             pair_records.append(
                 {
                     "horizon": horizon + 1,
@@ -499,7 +521,9 @@ def calibrate_split_conformal(
                     "alpha": alpha,
                     "finite_sample_rank": rank,
                     "n_scores": count,
-                    "correction": correction,
+                    "scale_mode": scale_mode,
+                    "scale_floor": float(scale_floor),
+                    "correction": float(correction_value),
                 }
             )
 
@@ -530,6 +554,8 @@ def calibrate_split_conformal(
         "quantiles": QUANTILES.tolist(),
         "median_index": median_index,
         "median_coverage": median_coverage,
+        "scale_mode": scale_mode,
+        "scale_floor": float(scale_floor),
         "pairs": pair_records,
         "postprocessing": "clip_at_zero_then_sort_quantiles",
     }
@@ -550,12 +576,29 @@ def apply_conformal_adjustments(quantiles: np.ndarray, adjustments: dict[str, An
         lower_index = int(pair["lower_index"])
         upper_index = int(pair["upper_index"])
         correction = float(pair["correction"])
-        adjusted[:, horizon, :, lower_index] = np.maximum(
-            adjusted[:, horizon, :, lower_index] - correction, 0.0
-        )
-        adjusted[:, horizon, :, upper_index] = np.maximum(
-            adjusted[:, horizon, :, upper_index] + correction, 0.0
-        )
+        scale_mode = str(pair.get("scale_mode", "absolute"))
+        if scale_mode == "relative":
+            current_lower = adjusted[:, horizon, :, lower_index]
+            current_upper = adjusted[:, horizon, :, upper_index]
+            scale = np.maximum(np.abs(0.5 * (current_lower + current_upper)), float(pair.get("scale_floor", 0.05)))
+            adjusted[:, horizon, :, lower_index] = np.maximum(current_lower - correction * scale, 0.0)
+            adjusted[:, horizon, :, upper_index] = np.maximum(current_upper + correction * scale, 0.0)
+        elif scale_mode == "log":
+            current_lower = adjusted[:, horizon, :, lower_index]
+            current_upper = adjusted[:, horizon, :, upper_index]
+            adjusted[:, horizon, :, lower_index] = np.maximum(
+                np.expm1(np.maximum(np.log1p(np.maximum(current_lower, 0.0)) - correction, 0.0)), 0.0
+            )
+            adjusted[:, horizon, :, upper_index] = np.maximum(
+                np.expm1(np.log1p(np.maximum(current_upper, 0.0)) + correction), 0.0
+            )
+        else:
+            adjusted[:, horizon, :, lower_index] = np.maximum(
+                adjusted[:, horizon, :, lower_index] - correction, 0.0
+            )
+            adjusted[:, horizon, :, upper_index] = np.maximum(
+                adjusted[:, horizon, :, upper_index] + correction, 0.0
+            )
     adjusted = np.maximum(adjusted, 0.0)
     return np.sort(adjusted, axis=-1)
 
@@ -1273,16 +1316,27 @@ def run_flusight_benchmark(
     calibration_targets: dict[str, np.ndarray] = {}
     calibration_adjustments: dict[str, dict[str, Any]] = {}
     calibration_enabled = bool(config.get("calibration", {}).get("enabled", True))
-    calibration_split = str(config.get("calibration", {}).get("split", "calibration"))
-    if calibration_split not in loaders:
-        raise ValueError(f"Unknown calibration split: {calibration_split}")
+    configured_splits = config.get("calibration", {}).get("split", "calibration")
+    calibration_splits = [configured_splits] if isinstance(configured_splits, str) else list(configured_splits)
+    calibration_splits = [str(value) for value in calibration_splits]
+    if not calibration_splits or any(value not in loaders for value in calibration_splits):
+        raise ValueError(f"Unknown calibration split(s): {calibration_splits}")
     for name, model in (("epimech_fm", pretrained_model), ("epimech_fm_no_pretrain", no_pretrain_model)):
-        predictions, targets = _predict_quantiles(model, loaders[calibration_split], data.normalizer, device)
+        prediction_parts = []
+        target_parts = []
+        for split in calibration_splits:
+            split_predictions, split_targets = _predict_quantiles(model, loaders[split], data.normalizer, device)
+            prediction_parts.append(split_predictions)
+            target_parts.append(split_targets)
+        predictions = np.concatenate(prediction_parts, axis=0)
+        targets = np.concatenate(target_parts, axis=0)
         if calibration_enabled:
             adjustments, _ = calibrate_split_conformal(
                 predictions,
                 targets,
                 median_coverage=float(config.get("calibration", {}).get("median_coverage", 0.9)),
+                scale_mode=str(config.get("calibration", {}).get("scale_mode", "absolute")),
+                scale_floor=float(config.get("calibration", {}).get("scale_floor", 0.05)),
             )
         else:
             adjustments = {
@@ -1298,7 +1352,7 @@ def run_flusight_benchmark(
             }
         calibration_predictions[name] = predictions
         calibration_targets[name] = targets
-        adjustments["split"] = calibration_split
+        adjustments["splits"] = calibration_splits
         calibration_adjustments[name] = adjustments
         print(
             f"[calibration:{name}] "

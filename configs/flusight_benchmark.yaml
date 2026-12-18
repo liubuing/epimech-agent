@@ -36,6 +36,8 @@ model:
 calibration:
   enabled: true
   split: calibration
+  scale_mode: absolute
+  scale_floor: 0.05
   median_coverage: 0.9
 
 baseline:

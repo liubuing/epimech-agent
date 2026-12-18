@@ -1,0 +1,52 @@
+{
+  "experiment": "calibration_regime_ablation",
+  "protocol": "same FluSight split and test set; test scored once per variant",
+  "variants": {
+    "absolute_calibration_default": {
+      "splits": ["calibration"],
+      "wis": 38.7220488869985,
+      "relative_wis_vs_official": 1.2350123238756083,
+      "coverage_50_90_95": [0.25370619946091644, 0.8530997304582211, 0.9545148247978437]
+    },
+    "pooled_validation_calibration": {
+      "splits": ["validation", "calibration"],
+      "scale_mode": "absolute",
+      "wis": 129.64198507829576,
+      "relative_wis_vs_official": 4.13483929040607,
+      "coverage_50_90_95": [0.9979784366576819, 1.0, 1.0]
+    },
+    "relative_calibration_floor_0.05": {
+      "splits": ["calibration"],
+      "scale_mode": "relative",
+      "scale_floor": 0.05,
+      "wis": 38.57521025123803,
+      "relative_wis_vs_official": 1.2303290096101434,
+      "coverage_50_90_95": [0.25067385444743934, 0.8598382749326146, 0.965633423180593]
+    },
+    "relative_calibration_floor_0.2": {
+      "splits": ["calibration"],
+      "scale_mode": "relative",
+      "scale_floor": 0.2,
+      "wis": 38.57521025123803,
+      "relative_wis_vs_official": 1.2303290096101434,
+      "coverage_50_90_95": [0.25067385444743934, 0.8598382749326146, 0.965633423180593]
+    },
+    "relative_calibration_floor_0.5": {
+      "splits": ["calibration"],
+      "scale_mode": "relative",
+      "scale_floor": 0.5,
+      "wis": 38.57521025123803,
+      "relative_wis_vs_official": 1.2303290096101434,
+      "coverage_50_90_95": [0.25067385444743934, 0.8598382749326146, 0.965633423180593]
+    },
+    "log_space_calibration": {
+      "splits": ["calibration"],
+      "scale_mode": "log",
+      "wis": 43.69330078832914,
+      "relative_wis_vs_official": 1.3935668823592335,
+      "coverage_50_90_95": [0.23787061994609165, 0.789083557951482, 0.9100404312668463]
+    }
+  },
+  "interpretation": "Pooling the high-incidence validation split makes intervals too wide. Relative scaling gives only a small improvement; log-space calibration is worse. The default remains absolute calibration on the independent calibration split.",
+  "next_step": "Separate point-forecast and uncertainty models, then evaluate a persistence/main-model ensemble selected on validation only."
+}

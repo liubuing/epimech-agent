@@ -67,6 +67,22 @@ Interpretation:
 
 A second variant used the latest observed rate as a hard anchor and learned only a bounded residual. It was tested on the same protocol. Because the calibration split is a rapid decline period (mean anchor 3.01 vs mean target 0.77 per 100k), the anchor was badly miscalibrated there; conformal interval corrections became very wide on test (WIS 91.16, 50/90/95% coverage 0.993/1.0/1.0). Validating calibration on the rising validation split was worse (WIS 120.80). Disabling interval calibration gave a low WIS of 8.54 (relative WIS 0.273 vs official baseline) with median near persistence, but 50/90/95% coverage collapsed to 0.114/0.165/0.196; this is not a reliable probabilistic forecast. The feature remains available behind `model.anchor_to_persistence` but is disabled in the default benchmark config. The next step is regime-aware or hierarchical interval calibration rather than stronger anchoring.
 
+## 4.2 Calibration-regime ablation
+
+The benchmark now supports multiple calibration splits and absolute, relative, or log-space conformal corrections. The following variants were evaluated without test-driven tuning:
+
+| Calibration variant | WIS | Relative WIS | Coverage 50% | Coverage 90% | Coverage 95% |
+|---|---:|---:|---:|---:|---:|
+| Absolute, `calibration` split (default) | 38.72 | 1.235 | 0.254 | 0.853 | 0.955 |
+| Absolute, pooled `validation + calibration` | 129.64 | 4.135 | 0.998 | 1.000 | 1.000 |
+| Relative scaling, floor 0.05 | 38.58 | 1.230 | 0.251 | 0.860 | 0.966 |
+| Relative scaling, floors 0.2 / 0.5 | 38.58 | 1.230 | 0.251 | 0.860 | 0.966 |
+| Log-space conformal | 43.69 | 1.394 | 0.238 | 0.789 | 0.910 |
+
+Pooling the high-incidence validation split makes intervals too wide. Relative scaling gives only a marginal improvement, while log-space calibration is worse. The default remains absolute calibration on the independent calibration split. Full results are in `artifacts/flusight_calibration_ablation.json`.
+
+The next step is to separate the point-forecast and uncertainty models, then evaluate a persistence/main-model ensemble whose weight is selected on validation only.
+
 ## 4.1 Horizon breakdown (WIS)
 
 | Horizon | EpiMech-FM | No pretrain | Official baseline |
@@ -124,6 +140,7 @@ The LANL Dante repository contains a reduced demonstration `dat.Rdata` for 9 sta
 - `artifacts/flusight_benchmark/benchmark_report.md`
 - `artifacts/flusight_benchmark/forecast.png`
 - `artifacts/flusight_anchor_ablation.json`
+- `artifacts/flusight_calibration_ablation.json`
 - `artifacts/amm_audit.json`
 - `artifacts/dante_audit.json`
 - `artifacts/owid_full_run/metrics/metrics.json`

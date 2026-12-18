@@ -44,6 +44,7 @@ python scripts/sync_agent_data.py \
 - FluSight 主结果：EpiMech-FM WIS 38.72，官方 FluSight baseline WIS 31.35，配对 relative WIS 1.235；**当前模型尚未超过强基线**；
 - 无预训练消融：WIS 37.52，略优于预训练版本（38.72）；合成预训练在该任务上未带来收益；
 - 锚点残差实验：校准期处于快速下降段，锚定 persistence 导致区间校准过宽，WIS 91.16；关闭校准后 WIS 8.54 但 90% 覆盖仅 16.5%，不可靠；已作为负消融记录，主配置保持关闭；
+- 校准 Regime 对照：pooled validation+calibration WIS 129.64，relative scaling WIS 38.58，log-space WIS 43.69；默认仍为绝对校准（WIS 38.72）；
 - OWID 补充运行：MAE 17.44，持续性基线 17.58，WAPE 99.4%，仍是弱压力测试。
 
 复现命令：

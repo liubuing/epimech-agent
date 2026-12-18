@@ -1,7 +1,7 @@
 # FluSight benchmark report
 
 - Run mode: **full**
-- Created (UTC): 2026-12-18T06:13:54.621720+00:00
+- Created (UTC): 2026-12-18T08:47:40.632127+00:00
 - Primary model: `epimech_fm`
 - Quantiles: 23 (0.010 through 0.990)
 
