@@ -46,6 +46,9 @@ artifacts/agent/*_stdout.txt
 !artifacts/flusight_benchmark/benchmark_report.md
 !artifacts/flusight_anchor_ablation.json
 !artifacts/flusight_calibration_ablation.json
+!artifacts/delphi_ensemble_ablation.json
+!artifacts/delphi_benchmark/metrics.json
+!artifacts/delphi_benchmark/benchmark_report.md
 !artifacts/owid_full_run/metrics/metrics.json
 !artifacts/metrics/*.json
 !artifacts/metrics/run_metadata.json

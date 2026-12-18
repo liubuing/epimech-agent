@@ -58,7 +58,7 @@
 
 ## 5. 验证
 
-- `python -m pytest`：**86 passed**；
+- `python -m pytest`：**88 passed**；
 - 覆盖：模型、API、连接器、证据、记忆、治理安全闸、FluSight 适配、WIS 评分和时间泄漏测试；
 - Agent 详细报告见 [agent/report.md](agent/report.md)。
 - 本地服务：

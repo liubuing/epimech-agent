@@ -433,6 +433,52 @@ def _predict_quantiles(
     return np.concatenate(prediction_batches, axis=0), np.concatenate(target_batches, axis=0)
 
 
+def _blend_persistence(quantiles: np.ndarray, anchor: np.ndarray, model_weight: float) -> np.ndarray:
+    """Shift a quantile distribution so its median blends model and persistence."""
+    if not 0.0 <= model_weight <= 1.0:
+        raise ValueError("model_weight must be in [0, 1].")
+    quantiles = np.asarray(quantiles, dtype=np.float64)
+    anchor = np.asarray(anchor, dtype=np.float64)
+    if anchor.ndim != 2 or anchor.shape[0] != quantiles.shape[0]:
+        raise ValueError("anchor must have shape [N, R] matching quantiles.")
+    median_index = int(np.flatnonzero(np.isclose(QUANTILES, 0.5))[0])
+    median = quantiles[..., median_index]
+    blended_median = model_weight * median + (1.0 - model_weight) * anchor[:, None, :]
+    shift = blended_median - median
+    return np.maximum(quantiles + shift[..., None], 0.0)
+
+
+def select_persistence_weight(
+    quantiles: np.ndarray,
+    target: np.ndarray,
+    anchor: np.ndarray,
+    population: np.ndarray,
+    weights: list[float] | tuple[float, ...],
+) -> tuple[float, list[dict[str, float]]]:
+    """Select the model/persistence median blend on validation WIS only."""
+    if not weights:
+        raise ValueError("At least one ensemble weight is required.")
+    quantiles = np.asarray(quantiles, dtype=np.float64)
+    target = np.asarray(target, dtype=np.float64)
+    anchor = np.asarray(anchor, dtype=np.float64)
+    population = np.asarray(population, dtype=np.float64)
+    scale = population[None, None, :] / 100_000.0
+    target_counts = target * scale
+    scoring = ScoringAdapter()
+    records: list[dict[str, float]] = []
+    best_weight = float(weights[0])
+    best_wis = float("inf")
+    for weight in weights:
+        blended = _blend_persistence(quantiles, anchor, float(weight))
+        blended_counts = blended * scale[..., None]
+        wis = float(scoring.wis(target_counts.reshape(-1), blended_counts.reshape(-1, len(QUANTILES))))
+        records.append({"model_weight": float(weight), "validation_wis": wis})
+        if wis < best_wis:
+            best_wis = wis
+            best_weight = float(weight)
+    return best_weight, records
+
+
 def _conformal_order_statistic(scores: np.ndarray, alpha: float) -> tuple[float, int, int]:
     """Finite-sample split-conformal quantile for nonconformity scores."""
 
@@ -1085,6 +1131,8 @@ def _write_report(
             f"- Seed: `{metadata['seed']}`",
             f"- Synthetic seed: `{metadata['synthetic_seed']}`",
             f"- Device: `{metadata['device']}`",
+            f"- Ensemble enabled: `{metadata.get('ensemble', {}).get('enabled', False)}`",
+            f"- Validation-selected model weights: `{metadata.get('ensemble', {}).get('selected_model_weights', {})}`",
             f"- Scoring backend: `{metadata['scoring']['backend']}` ({metadata['scoring']['external_calls']} external calls)",
             "- Model configuration:",
             "",
@@ -1312,6 +1360,26 @@ def run_flusight_benchmark(
         variant="no-pretrain",
     )
 
+    ensemble_config = config.get("ensemble", {})
+    ensemble_enabled = bool(ensemble_config.get("enabled", False)) and "anchor_rate" in data.arrays
+    ensemble_grid = [float(value) for value in ensemble_config.get("model_weight_grid", [0.0, 0.25, 0.5, 0.75, 1.0])]
+    ensemble_weights: dict[str, float] = {}
+    ensemble_validation: dict[str, list[dict[str, float]]] = {}
+    if ensemble_enabled:
+        validation_anchor = data.arrays["anchor_rate"][data.indices["validation"]]
+        for name, model in (("epimech_fm", pretrained_model), ("epimech_fm_no_pretrain", no_pretrain_model)):
+            validation_quantiles, validation_targets = _predict_quantiles(model, loaders["validation"], data.normalizer, device)
+            weight, records = select_persistence_weight(
+                validation_quantiles,
+                validation_targets,
+                validation_anchor,
+                data.arrays["population"],
+                ensemble_grid,
+            )
+            ensemble_weights[name] = weight
+            ensemble_validation[name] = records
+            print(f"[ensemble:{name}] validation-selected model_weight={weight:.3f}")
+
     calibration_predictions: dict[str, np.ndarray] = {}
     calibration_targets: dict[str, np.ndarray] = {}
     calibration_adjustments: dict[str, dict[str, Any]] = {}
@@ -1321,6 +1389,9 @@ def run_flusight_benchmark(
     calibration_splits = [str(value) for value in calibration_splits]
     if not calibration_splits or any(value not in loaders for value in calibration_splits):
         raise ValueError(f"Unknown calibration split(s): {calibration_splits}")
+    calibration_anchor = np.concatenate(
+        [data.arrays["anchor_rate"][data.indices[split]] for split in calibration_splits], axis=0
+    ) if ensemble_enabled else None
     for name, model in (("epimech_fm", pretrained_model), ("epimech_fm_no_pretrain", no_pretrain_model)):
         prediction_parts = []
         target_parts = []
@@ -1330,6 +1401,8 @@ def run_flusight_benchmark(
             target_parts.append(split_targets)
         predictions = np.concatenate(prediction_parts, axis=0)
         targets = np.concatenate(target_parts, axis=0)
+        if ensemble_enabled:
+            predictions = _blend_persistence(predictions, calibration_anchor, ensemble_weights[name])
         if calibration_enabled:
             adjustments, _ = calibrate_split_conformal(
                 predictions,
@@ -1370,8 +1443,11 @@ def run_flusight_benchmark(
     test_quantiles: dict[str, np.ndarray] = {}
     test_targets: dict[str, np.ndarray] = {}
     population_scale = (data.arrays["population"][None, None, :] / 100_000.0).astype(np.float64)
+    test_anchor = data.arrays["anchor_rate"][data.indices["test"]] if ensemble_enabled else None
     for name, model in (("epimech_fm", pretrained_model), ("epimech_fm_no_pretrain", no_pretrain_model)):
         raw_predictions, targets = _predict_quantiles(model, loaders["test"], data.normalizer, device)
+        if ensemble_enabled:
+            raw_predictions = _blend_persistence(raw_predictions, test_anchor, ensemble_weights[name])
         # Conformal adjustments are fitted in rate space, then converted to
         # weekly counts so WIS and the official baseline share one unit.
         rate_quantiles = apply_conformal_adjustments(raw_predictions, calibration_adjustments[name])
@@ -1490,6 +1566,13 @@ def run_flusight_benchmark(
                 "pretrain_epochs": 0,
                 **no_pretrain_training,
             },
+        },
+        "ensemble": {
+            "enabled": ensemble_enabled,
+            "selection_split": "validation",
+            "model_weight_grid": ensemble_grid,
+            "selected_model_weights": ensemble_weights,
+            "validation_wis": ensemble_validation,
         },
         "calibration": calibration_adjustments,
         "baseline_point_forecasts": baseline_metadata,

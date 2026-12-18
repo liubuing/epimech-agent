@@ -236,8 +236,8 @@ def _read_baseline_schedule(baseline_dir: Path, horizon: int) -> list[tuple[pd.T
     return sorted(schedule, key=lambda item: item[0])
 
 
-def _split_for_origin(origin: pd.Timestamp) -> str | None:
-    for name, (start, end) in SPLIT_RANGES.items():
+def _split_for_origin(origin: pd.Timestamp, split_ranges: dict[str, tuple[str, str]] | None = None) -> str | None:
+    for name, (start, end) in (split_ranges or SPLIT_RANGES).items():
         if pd.Timestamp(start) <= origin <= pd.Timestamp(end):
             return name
     return None
@@ -262,6 +262,9 @@ def prepare_flusight_dataset(
     history_len: int = 52,
     horizon: int = 4,
     reporting_delay_days: int = 7,
+    split_ranges: dict[str, tuple[str, str]] | None = None,
+    drop_missing_targets: bool = False,
+    fill_leading_missing: bool = False,
 ) -> dict[str, np.ndarray]:
     """Prepare the 53-location FluSight hospitalization benchmark.
 
@@ -276,7 +279,17 @@ def prepare_flusight_dataset(
     history_len, horizon, reporting_delay_days:
         Rolling-window settings.  Defaults implement the requested 52-week,
         four-week, seven-day-delay benchmark.
+    split_ranges:
+        Optional forecast-origin ranges for train/validation/calibration/test.
+        Defaults to the FluSight manuscript protocol.
+    drop_missing_targets:
+        If true, exclude origins with missing target cells.  Defaults to false
+        so the original FluSight missing-label semantics are preserved.
+    fill_leading_missing:
+        If true, replace leading missing history with zero after forward fill.
+        Defaults to false so missingness remains explicit.
     """
+    split_ranges = dict(split_ranges or SPLIT_RANGES)
 
     if not isinstance(history_len, (int, np.integer)) or history_len < 5:
         raise ValueError("history_len must be an integer of at least 5 for the four-week trend.")
@@ -296,22 +309,38 @@ def prepare_flusight_dataset(
     fips = locations["location"].tolist()
     counts = _read_truth(truth_path, fips)
     baseline_paths = sorted(baseline_dir.glob("*-Flusight-baseline.csv"))
-    schedule = _read_baseline_schedule(baseline_dir, int(horizon))
+    if baseline_paths:
+        schedule = _read_baseline_schedule(baseline_dir, int(horizon))
+    else:
+        schedule = []
+        for origin in pd.date_range(counts.index.min(), counts.index.max(), freq="W-MON"):
+            target_dates = pd.DatetimeIndex(
+                [origin + pd.Timedelta(days=5 + 7 * h) for h in range(int(horizon))]
+            )
+            schedule.append((origin, target_dates))
 
     selected: list[tuple[pd.Timestamp, pd.DatetimeIndex, str]] = []
     excluded_origins: list[str] = []
     for origin, target_dates in schedule:
-        split = _split_for_origin(origin)
+        split = _split_for_origin(origin, split_ranges)
         if split is None:
             excluded_origins.append(origin.strftime("%Y-%m-%d"))
-        else:
-            selected.append((origin, target_dates, split))
+            continue
+        if drop_missing_targets and (
+            not target_dates.isin(counts.index).all() or counts.loc[target_dates].isna().any().any()
+        ):
+            excluded_origins.append(origin.strftime("%Y-%m-%d"))
+            continue
+        selected.append((origin, target_dates, split))
     if not selected:
         raise ValueError("No baseline forecast origins fall within the requested split ranges.")
 
     # The raw matrix retains missing cells for labels and masks.  A separate
     # forward-filled matrix is used only for historical features.
-    filled_counts = counts.ffill().to_numpy(dtype=np.float64)
+    filled_counts = counts.ffill()
+    if fill_leading_missing:
+        filled_counts = filled_counts.fillna(0.0)
+    filled_counts = filled_counts.to_numpy(dtype=np.float64)
     log_counts = np.log1p(filled_counts)
     log_trend = np.full_like(log_counts, np.nan, dtype=np.float64)
     log_trend[4:] = log_counts[4:] - log_counts[:-4]

@@ -1,0 +1,65 @@
+{
+  "experiment": "multi_season_data_and_persistence_ensemble",
+  "flusight_2022_2023": {
+    "main_model": {
+      "wis": 38.7220488869985,
+      "mae": 36.217,
+      "coverage_50_90_95": [0.2537, 0.8531, 0.9545]
+    },
+    "validation_selected_ensemble_with_calibration": {
+      "selected_model_weight": 0.5,
+      "wis": 53.73882047321283,
+      "coverage_50_90_95": [0.9808, 1.0, 1.0]
+    },
+    "validation_selected_ensemble_without_calibration": {
+      "selected_model_weight": 0.5,
+      "wis": 20.5775993961404,
+      "coverage_50_90_95": [0.0135, 0.0323, 0.0421]
+    },
+    "empirical_ratio_persistence_calibration_only": {
+      "wis": 13.088735,
+      "mae": 14.485426,
+      "coverage_50_90_95": [0.1833, 0.6092, 0.7369]
+    }
+  },
+  "delphi_hhs_2021_2024": {
+    "dataset": {
+      "train_windows": 85,
+      "validation_windows": 11,
+      "calibration_windows": 6,
+      "test_windows": 8,
+      "locations": 53,
+      "source": "CMU Delphi COVIDcast / HHS confirmed_admissions_influenza_1d_7dav"
+    },
+    "main_model": {
+      "wis": 121.79188241376764,
+      "mae": 94.073,
+      "coverage_50_90_95": [0.8160, 0.9764, 0.9912]
+    },
+    "persistence": {
+      "wis": 65.475,
+      "mae": 65.475
+    },
+    "seasonal_naive": {
+      "wis": 97.558,
+      "mae": 97.558
+    },
+    "validation_selected_ensemble_with_calibration": {
+      "selected_model_weight": 0.0,
+      "wis": 128.58881700001373,
+      "coverage_50_90_95": [0.6456, 0.9640, 0.9835]
+    },
+    "empirical_ratio_persistence_calibration_only": {
+      "wis": 71.0230213271146,
+      "mae": 40.36282054555323,
+      "coverage_50_90_95": [0.4137, 0.9210, 0.9717]
+    }
+  },
+  "interpretation": "More seasons improve interval coverage but do not make the neural model beat persistence. A simple empirical ratio-quantile persistence baseline is substantially stronger than the current neural model on FluSight and comparable on Delphi. The next model should distill this point/uncertainty decomposition rather than add more mechanism complexity.",
+  "default_config": {
+    "ensemble_enabled": false,
+    "anchor_to_persistence": false,
+    "calibration_split": "calibration",
+    "calibration_scale_mode": "absolute"
+  }
+}

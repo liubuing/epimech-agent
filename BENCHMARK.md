@@ -94,7 +94,27 @@ The next step is to separate the point-forecast and uncertainty models, then eva
 
 The model is weakest at short horizons and improves somewhat at longer horizons. It still remains far above persistence (7.46–9.82) at every horizon. The horizon pattern should be investigated: it may partly track the declining test-period trajectory rather than capturing short-term persistence.
 
-## 5. OWID cross-dataset supplementary run
+## 5. Multi-season Delphi HHS extension
+
+Because the FluSight manuscript archive ends in 2023, a second real-data benchmark was built from the public CMU Delphi COVIDcast HHS signal `confirmed_admissions_influenza_1d_7dav`. The signal is a seven-day average of daily influenza admissions; weekly counts are approximated as the Saturday value multiplied by seven. The dataset covers 53 locations and uses:
+
+- train: 2021-10-04 to 2023-05-15 (85 windows; two seasons);
+- validation: 2023-10-16 to 2023-12-25 (11 windows);
+- calibration: 2024-01-01 to 2024-02-05 (6 windows);
+- test: 2024-02-12 to 2024-04-22 (8 complete windows).
+
+| Model / baseline | WIS | MAE | Coverage 50% | Coverage 90% | Coverage 95% |
+|---|---:|---:|---:|---:|---:|
+| EpiMech-FM | 121.79 | 94.07 | 0.816 | 0.976 | 0.991 |
+| No-pretrain ablation | 122.19 | 92.25 | 0.820 | 0.978 | 0.991 |
+| Persistence | 65.48 | 65.48 | — | — | — |
+| Seasonal naive | 97.56 | 97.56 | — | — | — |
+| Validation-selected persistence ensemble | 128.59 | — | 0.646 | 0.964 | 0.983 |
+| Empirical ratio-quantile persistence | 71.02 | 40.36 | 0.414 | 0.921 | 0.972 |
+
+The extra season improves interval coverage but does not make the neural model beat persistence. Validation selects a model weight of 0.0 for the ensemble, effectively confirming that persistence is the stronger point forecast in this regime. A simple empirical ratio-quantile persistence baseline is much stronger than the neural model on FluSight (WIS 13.09 vs 38.72) and competitive on Delphi. Full results are in `artifacts/delphi_ensemble_ablation.json`.
+
+## 6. OWID cross-dataset supplementary run
 
 Public compact OWID data were converted to weekly cases per 10,000 for 12 countries, with 52 weeks history and 8 weeks horizon, and trained with time-order split after fixing backward interpolation and future-control leakage.
 
@@ -127,7 +147,7 @@ The LANL Dante repository contains a reduced demonstration `dat.Rdata` for 9 sta
 
 ## 7. Validation
 
-- `python -m pytest`: **86 passed** (after benchmark additions).
+- `python -m pytest`: **88 passed** (after benchmark additions).
 - Leakage tests: future truth mutation does not change history; embargo boundaries verified.
 - Scoring tests: hand-calculated WIS, 23-quantile WIS, relative WIS, coverage, paired block bootstrap.
 - Adapter tests: NPZ shapes, metadata, HHS static features, population, baseline values do not affect inputs/targets.
@@ -141,6 +161,8 @@ The LANL Dante repository contains a reduced demonstration `dat.Rdata` for 9 sta
 - `artifacts/flusight_benchmark/forecast.png`
 - `artifacts/flusight_anchor_ablation.json`
 - `artifacts/flusight_calibration_ablation.json`
+- `artifacts/delphi_ensemble_ablation.json`
+- `artifacts/delphi_benchmark/metrics.json`
 - `artifacts/amm_audit.json`
 - `artifacts/dante_audit.json`
 - `artifacts/owid_full_run/metrics/metrics.json`
