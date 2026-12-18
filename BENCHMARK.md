@@ -138,6 +138,21 @@ An optional interval-scale selector was added. It uses leave-one-forecast-window
 
 Calibration-based scaling improves coverage, especially for Delphi 2023–24, but increases WIS relative to the validation-selected hybrid. It is therefore an optional reliability-oriented mode, not the default point-forecast configuration. The WIS–coverage tradeoff remains explicit.
 
+### Dual-mode output
+
+The hybrid benchmark now exports two frozen modes from the same selected residual mode and neural weight:
+
+| Dataset | Mode | Interval scale | WIS | Coverage 90% | Coverage 95% |
+|---|---|---:|---:|---:|---:|
+| FluSight | WIS-optimal | 7.5 | 35.34 | 0.533 | 0.639 |
+| FluSight | Coverage-prioritized | 7.5 | 35.34 | 0.533 | 0.639 |
+| Delphi 2022–23 | WIS-optimal | 3.0 | 13.38 | 0.444 | 0.491 |
+| Delphi 2022–23 | Coverage-prioritized | 10.0 | 23.31 | 0.784 | 0.898 |
+| Delphi 2023–24 | WIS-optimal | 0.5 | 42.32 | 0.649 | 0.740 |
+| Delphi 2023–24 | Coverage-prioritized | 1.25 | 68.30 | 0.963 | 0.986 |
+
+Each mode has its own `metrics.json` entry, FluSight-format prediction CSV, official-baseline comparison, and forecast plot. This makes the risk preference explicit instead of hiding the WIS–coverage tradeoff in one configuration.
+
 ## 6. Distributional persistence hybrid
 
 A separate hybrid benchmark implements the three-step strategy:
@@ -304,6 +319,9 @@ The LANL Dante repository contains a reduced demonstration `dat.Rdata` for 9 sta
 - `artifacts/delphi_2023_hybrid_calcal/metrics.json`
 - `artifacts/delphi_decline_hybrid_calcal/metrics.json`
 - `artifacts/flusight_hybrid_calcal/metrics.json`
+- `artifacts/flusight_hybrid_dual/metrics.json`
+- `artifacts/delphi_2023_hybrid_dual/metrics.json`
+- `artifacts/delphi_decline_hybrid_dual/metrics.json`
 - `artifacts/amm_audit.json`
 - `artifacts/dante_audit.json`
 - `artifacts/owid_full_run/metrics/metrics.json`

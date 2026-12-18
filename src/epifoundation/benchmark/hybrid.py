@@ -185,6 +185,7 @@ def run_hybrid_benchmark(
     baseline_dir: str | Path | None = None,
     scale_selection: str = "validation",
     calibration_coverage_weight: float = 300.0,
+    dual_mode: bool = False,
 ) -> dict[str, Any]:
     device = torch.device("cuda" if torch.cuda.is_available() else "cpu") if device_value == "auto" else torch.device(device_value)
     arrays = load_arrays(data_path)
@@ -215,32 +216,43 @@ def run_hybrid_benchmark(
         model_weights,
         interval_scales,
     )
+    wis_configuration = dict(selected)
+    coverage_configuration: dict[str, Any] | None = None
     calibration_scale_records: list[dict[str, float]] = []
-    if scale_selection == "calibration":
+    if dual_mode or scale_selection == "calibration":
         neural_calibration_rate, _ = _predict_quantiles(model, loaders["calibration"], normalizer, device)
         neural_calibration_counts = neural_calibration_rate * (arrays["population"][None, None, :] / 100000.0)[..., None]
         selected_scale, calibration_scale_records = select_calibration_interval_scale(
             arrays,
             indices["calibration"],
             neural_calibration_counts,
-            selected,
+            wis_configuration,
             interval_scales,
             coverage_weight=calibration_coverage_weight,
         )
-        selected["validation_interval_scale"] = selected["interval_scale"]
-        selected["interval_scale"] = selected_scale
-        selected["interval_scale_selection"] = "calibration_leave_one_window_out"
+        coverage_configuration = dict(wis_configuration)
+        coverage_configuration["validation_interval_scale"] = coverage_configuration["interval_scale"]
+        coverage_configuration["interval_scale"] = selected_scale
+        coverage_configuration["interval_scale_selection"] = "calibration_leave_one_window_out"
+        if scale_selection == "calibration" and not dual_mode:
+            selected = coverage_configuration
     elif scale_selection != "validation":
         raise ValueError("scale_selection must be 'validation' or 'calibration'.")
 
     population_scale = arrays["population"][None, None, :] / 100_000.0
     neural_test_counts = neural_test * population_scale[..., None]
-    residual_q = residual_quantiles(arrays, indices["calibration"], selected["mode"])
-    persistence_test = persistence_quantiles(arrays, indices["test"], residual_q, selected["mode"])
-    blended = (1.0 - selected["model_weight"]) * persistence_test + selected["model_weight"] * neural_test_counts
-    hybrid_test = scale_intervals(blended, selected["interval_scale"])
+    residual_q = residual_quantiles(arrays, indices["calibration"], wis_configuration["mode"])
+    persistence_test = persistence_quantiles(arrays, indices["test"], residual_q, wis_configuration["mode"])
+    blended = (1.0 - wis_configuration["model_weight"]) * persistence_test + wis_configuration["model_weight"] * neural_test_counts
+    hybrid_test = scale_intervals(blended, wis_configuration["interval_scale"])
+    coverage_test = (
+        scale_intervals(blended, coverage_configuration["interval_scale"])
+        if dual_mode and coverage_configuration is not None
+        else None
+    )
     actual_test = arrays["target_counts"][indices["test"]]
     hybrid_metrics = _score(hybrid_test, actual_test)
+    coverage_metrics = _score(coverage_test, actual_test) if coverage_test is not None else None
 
     persistence_points = np.repeat(arrays["anchor_counts"][indices["test"]][:, None, :], actual_test.shape[1], axis=1)
     persistence_metrics = _score(np.repeat(persistence_points[..., None], len(QUANTILES), axis=-1), actual_test)
@@ -264,53 +276,83 @@ def run_hybrid_benchmark(
                     }
                 )
     metadata = pd.DataFrame(metadata_rows)
-    prediction_frame = _prediction_frame(metadata, hybrid_test)
-    _long_predictions(metadata, hybrid_test).to_csv(output_dir / "predictions_hybrid.csv", index=False)
-
-    official_comparison: dict[str, Any] = {"relative_wis": None, "n_common_cells": 0}
-    if baseline_dir is not None and Path(baseline_dir).exists():
+    def compare_official(prediction_frame: pd.DataFrame) -> dict[str, Any]:
+        comparison: dict[str, Any] = {"relative_wis": None, "n_common_cells": 0}
+        if baseline_dir is None or not Path(baseline_dir).exists():
+            return comparison
         official = load_official_baseline(baseline_dir, arrays["forecast_dates"][indices["test"]])
-        if not official.empty:
-            common = prediction_frame.merge(official, on=BASELINE_KEYS, how="inner", suffixes=("_model", "_baseline"))
-            if not common.empty:
-                actual = common["actual"].to_numpy(dtype=np.float64)
-                model_q = _frame_quantiles(common, "_model")
-                baseline_q = _frame_quantiles(common, "_baseline")
-                model_wis = _score(model_q, actual)["wis"]
-                baseline_wis = _score(baseline_q, actual)["wis"]
-                official_comparison = {
-                    "relative_wis": model_wis / baseline_wis if baseline_wis > 0 else None,
-                    "model_wis": model_wis,
-                    "baseline_wis": baseline_wis,
-                    "n_common_cells": int(len(common)),
-                }
+        if official.empty:
+            return comparison
+        common = prediction_frame.merge(official, on=BASELINE_KEYS, how="inner", suffixes=("_model", "_baseline"))
+        if common.empty:
+            return comparison
+        actual = common["actual"].to_numpy(dtype=np.float64)
+        model_q = _frame_quantiles(common, "_model")
+        baseline_q = _frame_quantiles(common, "_baseline")
+        model_wis = _score(model_q, actual)["wis"]
+        baseline_wis = _score(baseline_q, actual)["wis"]
+        return {
+            "relative_wis": model_wis / baseline_wis if baseline_wis > 0 else None,
+            "model_wis": model_wis,
+            "baseline_wis": baseline_wis,
+            "n_common_cells": int(len(common)),
+        }
+
+    prediction_frame = _prediction_frame(metadata, hybrid_test)
+    coverage_frame = _prediction_frame(metadata, coverage_test) if coverage_test is not None else None
+    _long_predictions(metadata, hybrid_test).to_csv(output_dir / "predictions_hybrid.csv", index=False)
+    if coverage_frame is not None:
+        _long_predictions(metadata, coverage_test).to_csv(output_dir / "predictions_coverage.csv", index=False)
+    official_comparison = compare_official(prediction_frame)
+    coverage_comparison = compare_official(coverage_frame) if coverage_frame is not None else None
 
     import matplotlib.pyplot as plt
 
     first_origin = str(metadata["forecast_date"].min())
-    subset = prediction_frame[prediction_frame["forecast_date"] == first_origin]
-    aggregate = subset.groupby("horizon", as_index=False).agg(
-        actual=("actual", "mean"),
-        median=(QUANTILE_COLUMNS[11], "mean"),
-        lower=(QUANTILE_COLUMNS[2], "mean"),
-        upper=(QUANTILE_COLUMNS[20], "mean"),
-    )
-    plt.figure(figsize=(8.5, 4.8))
-    x = aggregate["horizon"].to_numpy()
-    plt.fill_between(x, aggregate["lower"], aggregate["upper"], alpha=0.2, label="90% interval")
-    plt.plot(x, aggregate["actual"], marker="o", label="Observed")
-    plt.plot(x, aggregate["median"], marker="o", label="Hybrid median")
-    plt.xlabel("Forecast horizon (weeks)")
-    plt.ylabel("Weekly influenza hospitalizations")
-    plt.title(f"Distributional persistence hybrid — origin {first_origin}")
-    plt.legend()
-    plt.tight_layout()
-    plt.savefig(output_dir / "forecast_hybrid.png", dpi=160)
-    plt.close()
+
+    def plot_mode(frame: pd.DataFrame, path: Path, label: str) -> None:
+        subset = frame[frame["forecast_date"] == first_origin]
+        aggregate = subset.groupby("horizon", as_index=False).agg(
+            actual=("actual", "mean"),
+            median=(QUANTILE_COLUMNS[11], "mean"),
+            lower=(QUANTILE_COLUMNS[2], "mean"),
+            upper=(QUANTILE_COLUMNS[20], "mean"),
+        )
+        plt.figure(figsize=(8.5, 4.8))
+        x = aggregate["horizon"].to_numpy()
+        plt.fill_between(x, aggregate["lower"], aggregate["upper"], alpha=0.2, label="90% interval")
+        plt.plot(x, aggregate["actual"], marker="o", label="Observed")
+        plt.plot(x, aggregate["median"], marker="o", label=f"{label} median")
+        plt.xlabel("Forecast horizon (weeks)")
+        plt.ylabel("Weekly influenza hospitalizations")
+        plt.title(f"Distributional persistence hybrid — {label} — origin {first_origin}")
+        plt.legend()
+        plt.tight_layout()
+        plt.savefig(path, dpi=160)
+        plt.close()
+
+    plot_mode(prediction_frame, output_dir / "forecast_hybrid.png", "WIS-optimal")
+    if coverage_frame is not None:
+        plot_mode(coverage_frame, output_dir / "forecast_coverage.png", "coverage-prioritized")
+
+    modes_result: dict[str, Any] = {
+        "wis_optimal": {
+            "configuration": wis_configuration,
+            "test_metrics": hybrid_metrics,
+            "official_baseline_comparison": official_comparison,
+        }
+    }
+    if dual_mode and coverage_configuration is not None and coverage_metrics is not None:
+        modes_result["coverage_prioritized"] = {
+            "configuration": coverage_configuration,
+            "test_metrics": coverage_metrics,
+            "official_baseline_comparison": coverage_comparison,
+        }
 
     result = {
         "benchmark": "distributional_persistence_hybrid",
         "selected_configuration": selected,
+        "modes": modes_result,
         "test_metrics": hybrid_metrics,
         "persistence_baseline": persistence_metrics,
         "seasonal_naive_baseline": seasonal_metrics,
@@ -323,6 +365,7 @@ def run_hybrid_benchmark(
         "calibration_scale_records": calibration_scale_records,
         "scale_selection": scale_selection,
         "calibration_coverage_weight": float(calibration_coverage_weight),
+        "dual_mode": bool(dual_mode),
         "model_config": asdict(EpiMechConfig(**checkpoint["config"])),
         "data_path": str(Path(data_path).resolve()),
         "checkpoint_path": str(Path(checkpoint_path).resolve()),
@@ -332,24 +375,41 @@ def run_hybrid_benchmark(
     lines = [
         "# Distributional persistence hybrid benchmark",
         "",
-        "## Validation-selected configuration",
+        "## Shared configuration",
         "",
-        f"- Residual mode: `{selected['mode']}`",
-        f"- Neural model weight: {selected['model_weight']}",
-        f"- Interval scale selection: `{selected.get('interval_scale_selection', 'validation')}`",
-        f"- Interval scale: {selected['interval_scale']}",
+        f"- Residual mode: `{wis_configuration['mode']}`",
+        f"- Neural model weight: {wis_configuration['model_weight']}",
         "",
-        "## Test metrics",
+        "## WIS-optimal mode",
         "",
+        f"- Interval scale: {wis_configuration['interval_scale']}",
         f"- WIS: {hybrid_metrics['wis']:.4f}",
         f"- MAE: {hybrid_metrics['mae']:.4f}",
         f"- Coverage 50/90/95%: {hybrid_metrics['coverage_50']:.4f} / {hybrid_metrics['coverage_90']:.4f} / {hybrid_metrics['coverage_95']:.4f}",
-        f"- Persistence WIS: {persistence_metrics['wis']:.4f}",
-        f"- Seasonal naive WIS: {seasonal_metrics['wis']:.4f}",
         f"- Relative WIS vs official baseline: {official_comparison.get('relative_wis')}",
-        "",
-        "Test data were scored once after freezing the selected configuration.",
     ]
+    if dual_mode and coverage_configuration is not None and coverage_metrics is not None:
+        lines.extend(
+            [
+                "",
+                "## Coverage-prioritized mode",
+                "",
+                f"- Interval scale: {coverage_configuration['interval_scale']}",
+                f"- WIS: {coverage_metrics['wis']:.4f}",
+                f"- MAE: {coverage_metrics['mae']:.4f}",
+                f"- Coverage 50/90/95%: {coverage_metrics['coverage_50']:.4f} / {coverage_metrics['coverage_90']:.4f} / {coverage_metrics['coverage_95']:.4f}",
+                f"- Relative WIS vs official baseline: {(coverage_comparison or {}).get('relative_wis')}",
+            ]
+        )
+    lines.extend(
+        [
+            "",
+            f"- Persistence WIS: {persistence_metrics['wis']:.4f}",
+            f"- Seasonal naive WIS: {seasonal_metrics['wis']:.4f}",
+            "",
+            "Test data were scored once after freezing the selected configuration(s).",
+        ]
+    )
     (output_dir / "benchmark_report.md").write_text("\n".join(lines) + "\n", encoding="utf-8")
     return result
 
@@ -363,6 +423,7 @@ def main() -> None:
     parser.add_argument("--baseline-dir", default=None)
     parser.add_argument("--scale-selection", choices=["validation", "calibration"], default="validation")
     parser.add_argument("--calibration-coverage-weight", type=float, default=300.0)
+    parser.add_argument("--dual-mode", action="store_true")
     args = parser.parse_args()
     result = run_hybrid_benchmark(
         args.data,
@@ -372,6 +433,7 @@ def main() -> None:
         baseline_dir=args.baseline_dir,
         scale_selection=args.scale_selection,
         calibration_coverage_weight=args.calibration_coverage_weight,
+        dual_mode=args.dual_mode,
     )
     print(json.dumps({key: value for key, value in result.items() if key not in {"search_records", "calibration_scale_records"}}, ensure_ascii=False, indent=2))
 

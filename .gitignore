@@ -86,6 +86,12 @@ artifacts/agent/*_stdout.txt
 !artifacts/delphi_decline_hybrid_calcal/benchmark_report.md
 !artifacts/flusight_hybrid_calcal/metrics.json
 !artifacts/flusight_hybrid_calcal/benchmark_report.md
+!artifacts/flusight_hybrid_dual/metrics.json
+!artifacts/flusight_hybrid_dual/benchmark_report.md
+!artifacts/delphi_2023_hybrid_dual/metrics.json
+!artifacts/delphi_2023_hybrid_dual/benchmark_report.md
+!artifacts/delphi_decline_hybrid_dual/metrics.json
+!artifacts/delphi_decline_hybrid_dual/benchmark_report.md
 !artifacts/owid_full_run/metrics/metrics.json
 !artifacts/metrics/*.json
 !artifacts/metrics/run_metadata.json

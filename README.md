@@ -48,6 +48,7 @@ python scripts/sync_agent_data.py \
 - 多季节 Delphi HHS 扩展：64 训练 / 14 下降期验证 / 6 校准 / 8 测试窗口；主模型 WIS 121.43，persistence 65.48；
 - Delphi 滚动下降季节验证：2022–23 hybrid WIS 13.38、2023–24 hybrid WIS 42.32，均值 27.85，优于 teacher 均值 78.67 和 persistence 均值 37.08；但单个赛季并非都超过 persistence，区间覆盖仍不足；
 - 校准集区间缩放：使用当前季节 calibration 留一窗口交叉验证选择区间宽度；Delphi 2023–24 90% 覆盖提升到 96.3%，但 WIS 升至 68.30；作为可靠性优先的可选模式；
+- 双模式 hybrid：同时导出 WIS 最优与覆盖优先两套预测、指标、基线对比和图；Delphi 2023–24 两模式分别为 WIS 42.32/覆盖 64.9% 与 WIS 68.30/覆盖 96.3%；
 - persistence 集成：FluSight 验证集选择模型权重 0.5；关闭校准 WIS 20.58 但 90% 覆盖仅 3.2%，加入校准 WIS 53.74；默认关闭；
 - distributional persistence hybrid：FluSight 测试 WIS 27.32、relative WIS 0.871；Delphi 下降期验证选择 `ratio` 残差、神经权重 0.25、区间缩放 0.5，测试 WIS 42.32，优于 persistence 65.48；
 - Regime KNN：用水平、趋势、季节和人口寻找相似状态；FluSight WIS 55.10、Delphi WIS 158.20，均差于现有 hybrid，已作为负结果记录；
