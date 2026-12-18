@@ -146,7 +146,7 @@ EpiMech-Agent 通过白名单工具调用模型、数据连接器、证据库和
 
 ## Agent 验证
 
-- `python -m pytest`：92 passed；
+- `python -m pytest`：94 passed；
 - 人类传染病治理任务：8 个方案卡、8 个证据 ID、8 项审批要求；
 - 植物害虫生物防治任务：6 个生物治理方案卡；
 - 危险请求：被安全闸拒绝；
@@ -167,6 +167,7 @@ FluSight 2021–22/2022–23 论文固定版本，53 个州/DC/PR/VI 地点，23
 - persistence 集成：验证集选择权重 0.5；无校准 WIS 20.58 但覆盖严重不足，校准后 WIS 53.74；默认关闭。
 - distributional persistence hybrid：FluSight WIS 27.32、relative WIS 0.871，但 90% 覆盖 0.431；Delphi WIS 82.36、90% 覆盖 0.979。显示 WIS 与覆盖仍存在 Regime 取舍。
 - Regime KNN：FluSight WIS 55.10、Delphi WIS 158.20，未超过 hybrid 或 persistence，仅作为负结果保留。
+- Hybrid 蒸馏：FluSight 学生 WIS 28.71、90% 覆盖 0.414；Delphi 学生 WIS 70.95、90% 覆盖 0.380。WIS 改善但覆盖仍不可靠，暂不替代显式 hybrid。
 
 该负结果已记录在 `BENCHMARK.md`，不将合成数据指标或 Agent 指标包装成真实世界效果。
 

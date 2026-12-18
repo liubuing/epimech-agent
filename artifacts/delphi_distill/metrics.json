@@ -1,0 +1,117 @@
+{
+  "benchmark": "hybrid_distillation",
+  "hybrid_configuration": {
+    "mode": "ratio",
+    "model_weight": 0.0,
+    "interval_scale": 1.25,
+    "validation_metrics": {
+      "wis": 106.33784016816095,
+      "mae": 115.73543431127472,
+      "rmse": 222.19730281178354,
+      "coverage_50": 0.11663807890222985,
+      "coverage_90": 0.36406518010291594,
+      "coverage_95": 0.4777015437392796
+    }
+  },
+  "training": {
+    "history": [
+      {
+        "epoch": 1,
+        "train_loss": 53.59157319910386,
+        "validation_wis": 165.07295459888024
+      },
+      {
+        "epoch": 2,
+        "train_loss": 38.96717331830193,
+        "validation_wis": 160.16398057405118
+      },
+      {
+        "epoch": 3,
+        "train_loss": 25.099142523372876,
+        "validation_wis": 123.18274674894262
+      },
+      {
+        "epoch": 4,
+        "train_loss": 10.422173606648165,
+        "validation_wis": 115.83250936814687
+      },
+      {
+        "epoch": 5,
+        "train_loss": 3.9368019384496353,
+        "validation_wis": 111.7332530443498
+      },
+      {
+        "epoch": 6,
+        "train_loss": 1.6614488251069013,
+        "validation_wis": 117.28934710889894
+      },
+      {
+        "epoch": 7,
+        "train_loss": 0.8082895657595466,
+        "validation_wis": 129.0397437292216
+      },
+      {
+        "epoch": 8,
+        "train_loss": 0.5854492594214047,
+        "validation_wis": 143.27839028535456
+      },
+      {
+        "epoch": 9,
+        "train_loss": 0.4691991546574761,
+        "validation_wis": 154.16928554372197
+      },
+      {
+        "epoch": 10,
+        "train_loss": 0.4305003327481887,
+        "validation_wis": 155.05159372649717
+      },
+      {
+        "epoch": 11,
+        "train_loss": 0.39727308259290806,
+        "validation_wis": 151.67660610783622
+      }
+    ],
+    "best_epoch": 5,
+    "best_validation_wis": 111.7332530443498
+  },
+  "test_metrics": {
+    "student": {
+      "wis": 70.94959118654822,
+      "mae": 74.33502287852167,
+      "rmse": 139.30819958531004,
+      "coverage_50": 0.18160377358490565,
+      "coverage_90": 0.37971698113207547,
+      "coverage_95": 0.4481132075471698
+    },
+    "teacher": {
+      "wis": 80.69532004211564,
+      "mae": 94.07285184958732,
+      "rmse": 156.07367031534537,
+      "coverage_50": 0.24587264150943397,
+      "coverage_90": 0.46875,
+      "coverage_95": 0.47464622641509435
+    },
+    "hybrid": {
+      "wis": 82.36041363999429,
+      "mae": 40.36281993370511,
+      "rmse": 69.62888151872887,
+      "coverage_50": 0.6739386792452831,
+      "coverage_90": 0.9787735849056604,
+      "coverage_95": 0.9923349056603774
+    },
+    "persistence": {
+      "wis": 65.47523584835372,
+      "mae": 65.47523584835372,
+      "rmse": 111.43836078607771,
+      "coverage_50": 0.02830188679245283,
+      "coverage_90": 0.02830188679245283,
+      "coverage_95": 0.02830188679245283
+    }
+  },
+  "n_test_windows": 8,
+  "n_test_predictions": 1696,
+  "data_path": "D:\\biological\\传染病模型\\artifacts\\delphi_flu_data.npz",
+  "teacher_checkpoint": "D:\\biological\\传染病模型\\artifacts\\delphi_benchmark\\checkpoints\\epimech_fm.pt",
+  "student_checkpoint": "D:\\biological\\传染病模型\\artifacts\\delphi_distill\\student.pt",
+  "device": "cuda"
+}

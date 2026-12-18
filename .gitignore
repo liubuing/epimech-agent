@@ -57,6 +57,10 @@ artifacts/agent/*_stdout.txt
 !artifacts/flusight_regime_knn/benchmark_report.md
 !artifacts/delphi_regime_knn/metrics.json
 !artifacts/delphi_regime_knn/benchmark_report.md
+!artifacts/flusight_distill_cap/metrics.json
+!artifacts/flusight_distill_cap/benchmark_report.md
+!artifacts/delphi_distill/metrics.json
+!artifacts/delphi_distill/benchmark_report.md
 !artifacts/owid_full_run/metrics/metrics.json
 !artifacts/metrics/*.json
 !artifacts/metrics/run_metadata.json
