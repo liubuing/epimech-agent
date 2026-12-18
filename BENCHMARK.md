@@ -65,7 +65,7 @@ Interpretation:
 
 ### Negative ablation: persistence-anchored residual
 
-A second variant used the latest observed rate as a hard anchor and learned only a bounded residual. It was tested on the same protocol. Because the calibration split is a rapid decline period (mean anchor 3.01 vs mean target 0.77 per 100k), the anchor was badly miscalibrated there; conformal interval corrections became very wide on test (WIS 91.16, 50/90/95% coverage 0.993/1.0/1.0). The feature remains available behind `model.anchor_to_persistence` but is disabled in the default benchmark config.
+A second variant used the latest observed rate as a hard anchor and learned only a bounded residual. It was tested on the same protocol. Because the calibration split is a rapid decline period (mean anchor 3.01 vs mean target 0.77 per 100k), the anchor was badly miscalibrated there; conformal interval corrections became very wide on test (WIS 91.16, 50/90/95% coverage 0.993/1.0/1.0). Validating calibration on the rising validation split was worse (WIS 120.80). Disabling interval calibration gave a low WIS of 8.54 (relative WIS 0.273 vs official baseline) with median near persistence, but 50/90/95% coverage collapsed to 0.114/0.165/0.196; this is not a reliable probabilistic forecast. The feature remains available behind `model.anchor_to_persistence` but is disabled in the default benchmark config. The next step is regime-aware or hierarchical interval calibration rather than stronger anchoring.
 
 ## 4.1 Horizon breakdown (WIS)
 
@@ -123,6 +123,7 @@ The LANL Dante repository contains a reduced demonstration `dat.Rdata` for 9 sta
 - `artifacts/flusight_benchmark/predictions_no_pretrain.csv`
 - `artifacts/flusight_benchmark/benchmark_report.md`
 - `artifacts/flusight_benchmark/forecast.png`
+- `artifacts/flusight_anchor_ablation.json`
 - `artifacts/amm_audit.json`
 - `artifacts/dante_audit.json`
 - `artifacts/owid_full_run/metrics/metrics.json`

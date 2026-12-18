@@ -1272,17 +1272,38 @@ def run_flusight_benchmark(
     calibration_predictions: dict[str, np.ndarray] = {}
     calibration_targets: dict[str, np.ndarray] = {}
     calibration_adjustments: dict[str, dict[str, Any]] = {}
+    calibration_enabled = bool(config.get("calibration", {}).get("enabled", True))
+    calibration_split = str(config.get("calibration", {}).get("split", "calibration"))
+    if calibration_split not in loaders:
+        raise ValueError(f"Unknown calibration split: {calibration_split}")
     for name, model in (("epimech_fm", pretrained_model), ("epimech_fm_no_pretrain", no_pretrain_model)):
-        predictions, targets = _predict_quantiles(model, loaders["calibration"], data.normalizer, device)
-        adjustments, _ = calibrate_split_conformal(
-            predictions,
-            targets,
-            median_coverage=float(config.get("calibration", {}).get("median_coverage", 0.9)),
-        )
+        predictions, targets = _predict_quantiles(model, loaders[calibration_split], data.normalizer, device)
+        if calibration_enabled:
+            adjustments, _ = calibrate_split_conformal(
+                predictions,
+                targets,
+                median_coverage=float(config.get("calibration", {}).get("median_coverage", 0.9)),
+            )
+        else:
+            adjustments = {
+                "method": "disabled",
+                "group_by": [],
+                "n_calibration_windows": int(targets.shape[0]),
+                "n_calibration_cells": int(targets.size),
+                "quantiles": QUANTILES.tolist(),
+                "median_index": 11,
+                "median_coverage": float(config.get("calibration", {}).get("median_coverage", 0.9)),
+                "pairs": [],
+                "postprocessing": "clip_at_zero_then_sort_quantiles",
+            }
         calibration_predictions[name] = predictions
         calibration_targets[name] = targets
+        adjustments["split"] = calibration_split
         calibration_adjustments[name] = adjustments
-        print(f"[calibration:{name}] fitted {sum('lower_index' in pair for pair in adjustments['pairs'])} horizon/pair corrections")
+        print(
+            f"[calibration:{name}] "
+            + ("disabled" if not calibration_enabled else f"fitted {sum('lower_index' in pair for pair in adjustments['pairs'])} horizon/pair corrections")
+        )
 
     # Freeze before the first and only test forward pass for each model.
     pretrained_model.eval().requires_grad_(False)

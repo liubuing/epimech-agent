@@ -34,6 +34,8 @@ model:
   # horizon=4, and the official 23 FluSight quantiles.
 
 calibration:
+  enabled: true
+  split: calibration
   median_coverage: 0.9
 
 baseline:

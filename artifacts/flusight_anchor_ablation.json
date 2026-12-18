@@ -1,0 +1,40 @@
+{
+  "experiment": "persistence_anchor_ablation",
+  "protocol": "same FluSight split, validation early stopping, calibration=2023-01-09..2023-02-06, test=2023-02-13..2023-05-15",
+  "anchor_rate_mean_by_split": {
+    "train": 0.78783137,
+    "validation": 3.8668106,
+    "calibration": 3.0126905,
+    "test": 0.40931973
+  },
+  "target_rate_mean_by_split": {
+    "train": 0.72253937,
+    "validation": 4.759983,
+    "calibration": 0.76581496,
+    "test": 0.3360155
+  },
+  "variants": {
+    "anchor_cqr_calibration": {
+      "wis": 91.15960262428037,
+      "relative_wis_vs_official": 2.9074709583905887,
+      "coverage_50_90_95": [0.9925876010781671, 1.0, 1.0]
+    },
+    "anchor_validation_calibration": {
+      "wis": 120.7984064782272,
+      "relative_wis_vs_official": 3.852779614320565,
+      "coverage_50_90_95": [1.0, 1.0, 1.0]
+    },
+    "anchor_no_calibration": {
+      "wis": 8.5439633702088,
+      "relative_wis_vs_official": 0.2725036605697742,
+      "coverage_50_90_95": [0.11388140161725067, 0.1650943396226415, 0.19642857142857142]
+    }
+  },
+  "interpretation": "Median anchoring can approach persistence and lower WIS, but interval calibration fails across the rapid-decline calibration split; disabling calibration produces severely under-covered intervals. Keep anchor disabled by default.",
+  "default_config": {
+    "anchor_to_persistence": false,
+    "anchor_weight": 0.0,
+    "residual_scale": 0.35,
+    "calibration_split": "calibration"
+  }
+}
