@@ -1,14 +1,14 @@
 # FluSight benchmark report
 
 - Run mode: **full**
-- Created (UTC): 2026-12-18T02:06:40.318992+00:00
+- Created (UTC): 2026-12-18T06:13:54.621720+00:00
 - Primary model: `epimech_fm`
 - Quantiles: 23 (0.010 through 0.990)
 
 ## Data provenance
 
 - NPZ: `D:\biological\传染病模型\artifacts\flusight_data.npz`
-- NPZ SHA-256: `d126407c37f114c2ee8e46498d3f4d6892eceabc83acb5705459e4ae1801c44d`
+- NPZ SHA-256: `a7fa9ec06b417cdb3d6c9ff54ad3b8f24206890e60a822bc72e244c047dc35e0`
 - DOI: 10.5281/zenodo.12686773
 - License: CC BY 4.0
 - Target unit: hospitalizations_per_100000_per_week
@@ -74,7 +74,9 @@
     0.975,
     0.99
   ],
-  "residual_scale": 0.35
+  "residual_scale": 0.35,
+  "anchor_to_persistence": false,
+  "anchor_weight": 0.0
 }
 ```
 
@@ -82,8 +84,8 @@
 
 | Model | WIS | Relative WIS vs official | Coverage 50% | Coverage 90% | Coverage 95% | MAE |
 |---|---:|---:|---:|---:|---:|---:|
-| epimech_fm | 34.1347 | 1.0887 | 0.2790 | 0.9693 | 0.9919 | 30.3506 |
-| epimech_fm_no_pretrain | 36.0871 | 1.0572 | 0.2584 | 0.9461 | 0.9926 | 32.7470 |
+| epimech_fm | 38.7220 | 1.2350 | 0.2537 | 0.8531 | 0.9545 | 36.2166 |
+| epimech_fm_no_pretrain | 37.5242 | 0.9691 | 0.2716 | 0.8575 | 0.9586 | 33.8928 |
 | persistence | 8.7305 | n/a | 0.0000 | 0.0000 | 0.0000 | 8.7305 |
 | seasonal_naive | 37.6769 | n/a | 0.0000 | 0.0000 | 0.0000 | 37.6769 |
 | flusight_baseline | 31.3536 | n/a | 0.8902 | 0.9987 | 1.0000 | 7.3807 |
@@ -92,7 +94,7 @@ Official baseline alignment uses **2968** common test origin/location/horizon ce
 
 ## Baselines and ablation
 
-- Persistence repeats the latest observed weekly rate.
+- Persistence repeats the latest observed weekly hospitalization count.
 - Seasonal naive uses the corresponding week from the 52-week history.
 - The official `Flusight-baseline` distribution is read from CSV and aligned on common test keys.
 - `epimech_fm_no_pretrain` uses the same initial weights, normalizer, fine-tuning budget, validation early stopping, and calibration protocol without synthetic pretraining.

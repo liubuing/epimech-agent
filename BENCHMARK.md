@@ -50,8 +50,8 @@ Scored on 2,968 common test origin/location/horizon cells. WIS and MAE are in we
 
 | Model | WIS | Relative WIS vs official | Coverage 50% | Coverage 90% | Coverage 95% | MAE |
 |---|---:|---:|---:|---:|---:|---:|
-| EpiMech-FM (synthetic pretrain + real fine-tune) | 34.13 | 1.089 | 0.279 | 0.969 | 0.992 | 30.35 |
-| EpiMech-FM without pretraining | 36.09 | 1.057 | 0.258 | 0.946 | 0.993 | 32.75 |
+| EpiMech-FM (synthetic pretrain + real fine-tune) | 38.72 | 1.235 | 0.254 | 0.853 | 0.955 | 36.22 |
+| EpiMech-FM without pretraining | 37.52 | 1.197 | 0.272 | 0.858 | 0.959 | 33.89 |
 | Persistence (degenerate) | 8.73 | n/a | — | — | — | 8.73 |
 | Seasonal naive (degenerate) | 37.68 | n/a | — | — | — | 37.68 |
 | Official FluSight baseline | 31.35 | 1.000 | 0.890 | 0.999 | 1.000 | 7.38 |
@@ -59,20 +59,24 @@ Scored on 2,968 common test origin/location/horizon cells. WIS and MAE are in we
 Interpretation:
 
 - **EpiMech-FM does not beat the strong official FluSight baseline or simple persistence on this real test split.**
-- Synthetic pretraining improves the model relative to the identical no-pretrain ablation (WIS 36.09 → 34.13), but not enough to exceed the baseline.
-- The 50% intervals under-cover (0.279), while 90% and 95% intervals over-cover. The mechanism-neural residual architecture and calibration need further work.
+- Synthetic pretraining does not help on this task: the identical no-pretrain ablation is slightly better (WIS 37.52 vs 38.72; no-pretrain/pretrained ratio 0.969).
+- The 50% intervals under-cover (0.254), while 90% and 95% intervals are closer to nominal but still imperfect. The mechanism-neural residual architecture and calibration need further work.
 - The negative result is expected to be useful: it shows that synthetic SEIR/SEI training does not automatically transfer to a short, season-specific hospitalization series with strong persistence and a published baseline.
+
+### Negative ablation: persistence-anchored residual
+
+A second variant used the latest observed rate as a hard anchor and learned only a bounded residual. It was tested on the same protocol. Because the calibration split is a rapid decline period (mean anchor 3.01 vs mean target 0.77 per 100k), the anchor was badly miscalibrated there; conformal interval corrections became very wide on test (WIS 91.16, 50/90/95% coverage 0.993/1.0/1.0). The feature remains available behind `model.anchor_to_persistence` but is disabled in the default benchmark config.
 
 ## 4.1 Horizon breakdown (WIS)
 
 | Horizon | EpiMech-FM | No pretrain | Official baseline |
 |---|---:|---:|---:|
-| 1 week | 50.92 | 52.99 | see metrics JSON |
-| 2 weeks | 35.91 | 37.27 | see metrics JSON |
-| 3 weeks | 26.74 | 29.32 | see metrics JSON |
-| 4 weeks | 22.97 | 24.77 | see metrics JSON |
+| 1 week | 43.51 | 42.45 | see metrics JSON |
+| 2 weeks | 38.35 | 36.16 | see metrics JSON |
+| 3 weeks | 39.67 | 38.20 | see metrics JSON |
+| 4 weeks | 33.35 | 33.29 | see metrics JSON |
 
-The horizon pattern is unusual and should be investigated: the model improves at longer horizons on this test period, likely because it follows a declining epidemic trajectory rather than capturing short-term persistence.
+The model is weakest at short horizons and improves somewhat at longer horizons. It still remains far above persistence (7.46–9.82) at every horizon. The horizon pattern should be investigated: it may partly track the declining test-period trajectory rather than capturing short-term persistence.
 
 ## 5. OWID cross-dataset supplementary run
 
@@ -107,7 +111,7 @@ The LANL Dante repository contains a reduced demonstration `dat.Rdata` for 9 sta
 
 ## 7. Validation
 
-- `python -m pytest`: **85 passed** (after benchmark additions).
+- `python -m pytest`: **86 passed** (after benchmark additions).
 - Leakage tests: future truth mutation does not change history; embargo boundaries verified.
 - Scoring tests: hand-calculated WIS, 23-quantile WIS, relative WIS, coverage, paired block bootstrap.
 - Adapter tests: NPZ shapes, metadata, HHS static features, population, baseline values do not affect inputs/targets.

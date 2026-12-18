@@ -70,11 +70,17 @@ class EpiDataset(Dataset):
 
     def __getitem__(self, item: int) -> Dict[str, torch.Tensor]:
         index = int(self.indices[item])
+        anchor_rate = self.arrays.get("anchor_rate")
+        if anchor_rate is not None:
+            anchor = self.normalizer.target(anchor_rate[index])
+        else:
+            anchor = np.zeros(self.arrays["target"].shape[2], dtype=np.float32)
         return {
             "history": torch.from_numpy(self.normalizer.history(self.arrays["history"][index])),
             "history_interventions": torch.from_numpy(self.arrays["history_interventions"][index]),
             "future_interventions": torch.from_numpy(self.arrays["future_interventions"][index]),
             "target": torch.from_numpy(self.normalizer.target(self.arrays["target"][index])),
+            "anchor": torch.from_numpy(anchor),
             "counterfactual_interventions": torch.from_numpy(self.arrays["counterfactual_interventions"][index]),
             "counterfactual_target": torch.from_numpy(self.normalizer.target(self.arrays["counterfactual_target"][index])),
             "static": torch.from_numpy(self.arrays["static"]),

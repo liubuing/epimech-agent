@@ -38,6 +38,17 @@ def test_mechanism_intervention_monotonicity():
     assert torch.all(with_control <= without + 1e-5)
 
 
+def test_anchor_to_persistence_uses_anchor_as_base():
+    model = EpiMechFoundation(
+        EpiMechConfig(anchor_to_persistence=True, anchor_weight=1.0, residual_scale=0.0)
+    )
+    batch = make_batch()
+    batch["anchor"] = torch.linspace(0.1, 0.8, 12).unsqueeze(0).expand(2, -1)
+    output = model(batch)
+    expected = batch["anchor"].unsqueeze(1).expand_as(output["median"])
+    assert torch.allclose(output["median"], expected)
+
+
 def test_checkpoint_round_trip(tmp_path):
     model = EpiMechFoundation(EpiMechConfig(d_model=32, n_heads=4, n_layers=1))
     path = tmp_path / "model.pt"

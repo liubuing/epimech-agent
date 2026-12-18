@@ -28,6 +28,8 @@ model:
   patch_len: 4
   dropout: 0.1
   residual_scale: 0.35
+  anchor_to_persistence: false
+  anchor_weight: 0.0
   # The benchmark fixes input_dim=5, static_dim=14, n_controls=1,
   # horizon=4, and the official 23 FluSight quantiles.
 

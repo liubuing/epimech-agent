@@ -85,10 +85,16 @@ class FluSightDataset(Dataset):
 
     def __getitem__(self, item: int) -> dict[str, torch.Tensor]:
         index = int(self.indices[item])
+        anchor_rate = self.arrays.get("anchor_rate")
+        if anchor_rate is not None:
+            anchor = self.normalizer.target(anchor_rate[index])
+        else:
+            anchor = np.zeros(FLUSIGHT_N_REGIONS, dtype=np.float32)
         return {
             "history": torch.from_numpy(self.normalizer.history(self.arrays["history"][index])),
             "future_interventions": self.zero_interventions.clone(),
             "target": torch.from_numpy(self.normalizer.target(self.arrays["target"][index])),
+            "anchor": torch.from_numpy(anchor),
             "static": torch.from_numpy(self.arrays["static"]),
             "adjacency": torch.from_numpy(self.arrays["adjacency"]),
             "domains": torch.from_numpy(self.arrays["domains"]),
@@ -314,6 +320,8 @@ def _model_config(values: dict[str, Any]) -> EpiMechConfig:
         dropout=float(values.get("dropout", 0.1)),
         quantiles=tuple(float(value) for value in QUANTILES),
         residual_scale=float(values.get("residual_scale", 0.35)),
+        anchor_to_persistence=bool(values.get("anchor_to_persistence", False)),
+        anchor_weight=float(values.get("anchor_weight", 1.0)),
     )
 
 
@@ -465,15 +473,8 @@ def calibrate_split_conformal(
     adjusted = quantiles.copy()
     pair_records: list[dict[str, Any]] = []
     median_index = int(np.flatnonzero(np.isclose(QUANTILES, 0.5))[0])
-    bias_by_horizon: list[float] = []
     for horizon in range(FLUSIGHT_HORIZON):
-        median = quantiles[:, horizon, :, median_index]
-        # Correct horizon-level median bias on the calibration split only.
-        # This shifts the whole predictive distribution and preserves order.
-        bias = float(np.mean(target[:, horizon, :] - median))
-        bias_by_horizon.append(bias)
-        adjusted[:, horizon, :, :] = np.maximum(adjusted[:, horizon, :, :] + bias, 0.0)
-        shifted = adjusted[:, horizon, :, :]
+        shifted = quantiles[:, horizon, :, :]
         for lower_index in range(median_index):
             upper_index = len(QUANTILES) - 1 - lower_index
             lower_quantile = float(QUANTILES[lower_index])
@@ -505,7 +506,7 @@ def calibrate_split_conformal(
         # A horizon-specific absolute-error quantile is recorded for diagnostics
         # and for the optional median-centered interval.  It does not alter the
         # median point forecast or any quantile-pair correction above.
-        median = adjusted[:, horizon, :, median_index]
+        median = quantiles[:, horizon, :, median_index]
         median_scores = np.abs(target[:, horizon, :] - median)
         median_correction, median_rank, median_count = _conformal_order_statistic(
             median_scores, 1.0 - median_coverage
@@ -529,7 +530,6 @@ def calibrate_split_conformal(
         "quantiles": QUANTILES.tolist(),
         "median_index": median_index,
         "median_coverage": median_coverage,
-        "bias_by_horizon": bias_by_horizon,
         "pairs": pair_records,
         "postprocessing": "clip_at_zero_then_sort_quantiles",
     }
@@ -543,8 +543,6 @@ def apply_conformal_adjustments(quantiles: np.ndarray, adjustments: dict[str, An
     if quantiles.shape[-1] != len(QUANTILES) or quantiles.shape[1] != FLUSIGHT_HORIZON:
         raise ValueError("Test quantiles must have shape [N,4,53,23].")
     adjusted = quantiles.copy()
-    for horizon, bias in enumerate(adjustments.get("bias_by_horizon", [])):
-        adjusted[:, horizon, :, :] = adjusted[:, horizon, :, :] + float(bias)
     for pair in adjustments["pairs"]:
         if "lower_index" not in pair:
             continue

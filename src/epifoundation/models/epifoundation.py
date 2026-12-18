@@ -24,6 +24,8 @@ class EpiMechConfig:
     dropout: float = 0.1
     quantiles: tuple[float, ...] = (0.1, 0.5, 0.9)
     residual_scale: float = 0.35
+    anchor_to_persistence: bool = False
+    anchor_weight: float = 1.0
 
     @property
     def encoder_config(self) -> EncoderConfig:
@@ -93,7 +95,12 @@ class EpiMechFoundation(nn.Module):
         mechanism = self.mechanism(encoded["latent"], interventions, batch["adjacency"])
         mechanism["trajectory"] = (mechanism["trajectory"] - self.target_mean) / self.target_std.clamp_min(1e-6)
         residual = self.quantile_head(encoded["latent"], interventions)
-        quantiles = mechanism["trajectory"].unsqueeze(-1) + residual
+        base = mechanism["trajectory"]
+        if self.config.anchor_to_persistence and "anchor" in batch:
+            anchor = batch["anchor"].unsqueeze(1).expand_as(base)
+            weight = float(self.config.anchor_weight)
+            base = weight * anchor + (1.0 - weight) * base
+        quantiles = base.unsqueeze(-1) + residual
         quantiles = torch.sort(quantiles, dim=-1).values
         result = {
             "quantiles": quantiles,
@@ -102,6 +109,7 @@ class EpiMechFoundation(nn.Module):
             "upper": quantiles[..., -1],
             "mechanism": mechanism,
             "latent": encoded["latent"],
+            "anchor": batch.get("anchor"),
         }
         if return_aux:
             result.update(

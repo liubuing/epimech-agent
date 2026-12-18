@@ -381,6 +381,8 @@ def prepare_flusight_dataset(
     target = (target_counts_float / population[None, None, :] * 100_000.0).astype(np.float32)
     target_counts = target_counts_float.astype(np.float32)
     target_missing_mask = np.isnan(target_counts_float)
+    anchor_counts = history_counts[:, -1, :].astype(np.float64)
+    anchor_rate = (anchor_counts / population[None, :] * 100_000.0).astype(np.float32)
     split_array = np.asarray(split_names, dtype=str)
     forecast_dates_array = np.asarray(forecast_dates, dtype=str)
     target_end_dates_array = np.stack(target_end_dates)
@@ -412,6 +414,8 @@ def prepare_flusight_dataset(
         "future_interventions": future_interventions,
         "target": target,
         "target_counts": target_counts,
+        "anchor_rate": anchor_rate,
+        "anchor_counts": anchor_counts.astype(np.float32),
         "target_missing_mask": target_missing_mask,
         "population": population,
         "counterfactual_interventions": np.zeros_like(future_interventions),
