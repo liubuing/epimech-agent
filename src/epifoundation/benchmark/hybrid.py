@@ -1,0 +1,313 @@
+"""Distributional persistence / neural hybrid benchmark.
+
+Point forecasts blend persistence with a neural median.  Uncertainty comes
+from empirical calibration residual quantiles.  Residual mode, neural weight,
+and interval inflation are selected on validation WIS only; the test split is
+scored once after the configuration is frozen.
+"""
+
+from __future__ import annotations
+
+import argparse
+import json
+from dataclasses import asdict
+from pathlib import Path
+from typing import Any
+
+import numpy as np
+import pandas as pd
+import torch
+from torch.utils.data import DataLoader
+
+from ..data.io import Normalizer, load_arrays, load_checkpoint
+from ..evaluation.scoring import score_forecasts
+from ..models import EpiMechConfig, EpiMechFoundation
+from .flusight import (
+    BASELINE_KEYS,
+    QUANTILES,
+    QUANTILE_COLUMNS,
+    FluSightDataset,
+    _frame_quantiles,
+    _long_predictions,
+    _prediction_frame,
+    _predict_quantiles,
+    load_official_baseline,
+    point_baselines,
+)
+
+
+def _median_index() -> int:
+    return int(np.flatnonzero(np.isclose(QUANTILES, 0.5))[0])
+
+
+def residual_quantiles(arrays: dict[str, np.ndarray], indices: np.ndarray, mode: str) -> np.ndarray:
+    if mode == "count":
+        residual = arrays["target_counts"][indices] - arrays["anchor_counts"][indices][:, None, :]
+    elif mode == "rate":
+        residual = arrays["target"][indices] - arrays["anchor_rate"][indices][:, None, :]
+    elif mode == "ratio":
+        residual = arrays["target"][indices] / np.maximum(arrays["anchor_rate"][indices][:, None, :], 1e-3)
+    else:
+        raise ValueError(f"Unknown residual mode: {mode}")
+    return np.stack([np.quantile(residual[:, horizon, :], QUANTILES) for horizon in range(residual.shape[1])])
+
+
+def persistence_quantiles(
+    arrays: dict[str, np.ndarray],
+    indices: np.ndarray,
+    residual_q: np.ndarray,
+    mode: str,
+) -> np.ndarray:
+    if mode == "count":
+        quantiles = arrays["anchor_counts"][indices][:, None, :, None] + residual_q[None, :, None, :]
+    elif mode == "rate":
+        rate = arrays["anchor_rate"][indices][:, None, :, None] + residual_q[None, :, None, :]
+        quantiles = rate * arrays["population"][None, None, :, None] / 100_000.0
+    elif mode == "ratio":
+        rate = arrays["anchor_rate"][indices][:, None, :, None] * residual_q[None, :, None, :]
+        quantiles = rate * arrays["population"][None, None, :, None] / 100_000.0
+    else:
+        raise ValueError(f"Unknown residual mode: {mode}")
+    return np.maximum(quantiles, 0.0)
+
+
+def scale_intervals(quantiles: np.ndarray, factor: float) -> np.ndarray:
+    if factor <= 0:
+        raise ValueError("Interval scale must be positive.")
+    median = quantiles[..., _median_index() : _median_index() + 1]
+    scaled = np.maximum(median + float(factor) * (quantiles - median), 0.0)
+    return np.sort(scaled, axis=-1)
+
+
+def _score(quantiles: np.ndarray, actual: np.ndarray) -> dict[str, float]:
+    frame = score_forecasts(
+        np.asarray(quantiles, dtype=np.float64).reshape(-1, len(QUANTILES)),
+        actual=np.asarray(actual, dtype=np.float64).reshape(-1),
+        quantile_levels=QUANTILES,
+        group_by=[],
+    )
+    row = frame.iloc[0]
+    return {
+        "wis": float(row["wis"]),
+        "mae": float(row["mae"]),
+        "rmse": float(row["rmse"]),
+        "coverage_50": float(row["coverage_0.5"]),
+        "coverage_90": float(row["coverage_0.9"]),
+        "coverage_95": float(row["coverage_0.95"]),
+    }
+
+
+def select_hybrid_configuration(
+    arrays: dict[str, np.ndarray],
+    validation_indices: np.ndarray,
+    calibration_indices: np.ndarray,
+    neural_validation_rate: np.ndarray,
+    modes: list[str],
+    model_weights: list[float],
+    interval_scales: list[float],
+) -> tuple[dict[str, Any], list[dict[str, float]]]:
+    population_scale = arrays["population"][None, None, :] / 100_000.0
+    neural_validation = neural_validation_rate * population_scale[..., None]
+    actual = arrays["target_counts"][validation_indices]
+    records: list[dict[str, float]] = []
+    best: dict[str, Any] | None = None
+    best_wis = float("inf")
+    for mode in modes:
+        residual_q = residual_quantiles(arrays, calibration_indices, mode)
+        persistence = persistence_quantiles(arrays, validation_indices, residual_q, mode)
+        for model_weight in model_weights:
+            blended = (1.0 - model_weight) * persistence + model_weight * neural_validation
+            for interval_scale in interval_scales:
+                quantiles = scale_intervals(blended, interval_scale)
+                metrics = _score(quantiles, actual)
+                record = {
+                    "mode": mode,
+                    "model_weight": float(model_weight),
+                    "interval_scale": float(interval_scale),
+                    **metrics,
+                }
+                records.append(record)
+                if metrics["wis"] < best_wis:
+                    best_wis = metrics["wis"]
+                    best = {
+                        "mode": mode,
+                        "model_weight": float(model_weight),
+                        "interval_scale": float(interval_scale),
+                        "validation_metrics": metrics,
+                    }
+    if best is None:
+        raise ValueError("No hybrid configuration was evaluated.")
+    return best, records
+
+
+def run_hybrid_benchmark(
+    data_path: str | Path,
+    checkpoint_path: str | Path,
+    output_dir: str | Path,
+    device_value: str = "auto",
+    modes: list[str] | None = None,
+    model_weights: list[float] | None = None,
+    interval_scales: list[float] | None = None,
+    baseline_dir: str | Path | None = None,
+) -> dict[str, Any]:
+    device = torch.device("cuda" if torch.cuda.is_available() else "cpu") if device_value == "auto" else torch.device(device_value)
+    arrays = load_arrays(data_path)
+    checkpoint = load_checkpoint(checkpoint_path, map_location=device)
+    model = EpiMechFoundation(EpiMechConfig(**checkpoint["config"])).to(device)
+    model.load_state_dict(checkpoint["model_state_dict"])
+    normalizer = Normalizer.from_dict(checkpoint["normalizer"])
+    model.set_target_scaling(normalizer.target_mean, normalizer.target_std)
+    model.eval()
+
+    indices = {name: np.flatnonzero(arrays["split"] == name) for name in ("validation", "calibration", "test")}
+    loaders = {
+        name: DataLoader(FluSightDataset(arrays, idx, normalizer), batch_size=32, shuffle=False)
+        for name, idx in indices.items()
+    }
+    neural_validation, _ = _predict_quantiles(model, loaders["validation"], normalizer, device)
+    neural_test, test_target_rate = _predict_quantiles(model, loaders["test"], normalizer, device)
+
+    modes = modes or ["count", "rate", "ratio"]
+    model_weights = model_weights or [0.0, 0.25, 0.5, 0.75, 1.0]
+    interval_scales = interval_scales or [0.5, 0.75, 1.0, 1.25, 1.5, 2.0, 2.5, 3.0, 4.0, 5.0]
+    selected, search_records = select_hybrid_configuration(
+        arrays,
+        indices["validation"],
+        indices["calibration"],
+        neural_validation,
+        modes,
+        model_weights,
+        interval_scales,
+    )
+
+    population_scale = arrays["population"][None, None, :] / 100_000.0
+    neural_test_counts = neural_test * population_scale[..., None]
+    residual_q = residual_quantiles(arrays, indices["calibration"], selected["mode"])
+    persistence_test = persistence_quantiles(arrays, indices["test"], residual_q, selected["mode"])
+    blended = (1.0 - selected["model_weight"]) * persistence_test + selected["model_weight"] * neural_test_counts
+    hybrid_test = scale_intervals(blended, selected["interval_scale"])
+    actual_test = arrays["target_counts"][indices["test"]]
+    hybrid_metrics = _score(hybrid_test, actual_test)
+
+    persistence_points = np.repeat(arrays["anchor_counts"][indices["test"]][:, None, :], actual_test.shape[1], axis=1)
+    persistence_metrics = _score(np.repeat(persistence_points[..., None], len(QUANTILES), axis=-1), actual_test)
+    seasonal_points, _ = point_baselines(arrays, indices["test"], normalizer)
+    seasonal_metrics = _score(seasonal_points["seasonal_naive"], actual_test)
+
+    output_dir = Path(output_dir)
+    output_dir.mkdir(parents=True, exist_ok=True)
+    metadata_rows = []
+    for sample_index in indices["test"]:
+        for horizon in range(arrays["target"].shape[1]):
+            for region in range(arrays["target"].shape[2]):
+                metadata_rows.append(
+                    {
+                        "sample_index": int(sample_index),
+                        "forecast_date": str(arrays["forecast_dates"][sample_index]),
+                        "target_end_date": str(arrays["target_end_dates"][sample_index, horizon]),
+                        "location": str(arrays["location"][region]),
+                        "horizon": horizon + 1,
+                        "actual": float(arrays["target_counts"][sample_index, horizon, region]),
+                    }
+                )
+    metadata = pd.DataFrame(metadata_rows)
+    prediction_frame = _prediction_frame(metadata, hybrid_test)
+    _long_predictions(metadata, hybrid_test).to_csv(output_dir / "predictions_hybrid.csv", index=False)
+
+    official_comparison: dict[str, Any] = {"relative_wis": None, "n_common_cells": 0}
+    if baseline_dir is not None and Path(baseline_dir).exists():
+        official = load_official_baseline(baseline_dir, arrays["forecast_dates"][indices["test"]])
+        if not official.empty:
+            common = prediction_frame.merge(official, on=BASELINE_KEYS, how="inner", suffixes=("_model", "_baseline"))
+            if not common.empty:
+                actual = common["actual"].to_numpy(dtype=np.float64)
+                model_q = _frame_quantiles(common, "_model")
+                baseline_q = _frame_quantiles(common, "_baseline")
+                model_wis = _score(model_q, actual)["wis"]
+                baseline_wis = _score(baseline_q, actual)["wis"]
+                official_comparison = {
+                    "relative_wis": model_wis / baseline_wis if baseline_wis > 0 else None,
+                    "model_wis": model_wis,
+                    "baseline_wis": baseline_wis,
+                    "n_common_cells": int(len(common)),
+                }
+
+    import matplotlib.pyplot as plt
+
+    first_origin = str(metadata["forecast_date"].min())
+    subset = prediction_frame[prediction_frame["forecast_date"] == first_origin]
+    aggregate = subset.groupby("horizon", as_index=False).agg(
+        actual=("actual", "mean"),
+        median=(QUANTILE_COLUMNS[11], "mean"),
+        lower=(QUANTILE_COLUMNS[2], "mean"),
+        upper=(QUANTILE_COLUMNS[20], "mean"),
+    )
+    plt.figure(figsize=(8.5, 4.8))
+    x = aggregate["horizon"].to_numpy()
+    plt.fill_between(x, aggregate["lower"], aggregate["upper"], alpha=0.2, label="90% interval")
+    plt.plot(x, aggregate["actual"], marker="o", label="Observed")
+    plt.plot(x, aggregate["median"], marker="o", label="Hybrid median")
+    plt.xlabel("Forecast horizon (weeks)")
+    plt.ylabel("Weekly influenza hospitalizations")
+    plt.title(f"Distributional persistence hybrid — origin {first_origin}")
+    plt.legend()
+    plt.tight_layout()
+    plt.savefig(output_dir / "forecast_hybrid.png", dpi=160)
+    plt.close()
+
+    result = {
+        "benchmark": "distributional_persistence_hybrid",
+        "selected_configuration": selected,
+        "test_metrics": hybrid_metrics,
+        "persistence_baseline": persistence_metrics,
+        "seasonal_naive_baseline": seasonal_metrics,
+        "official_baseline_comparison": official_comparison,
+        "n_validation_windows": int(len(indices["validation"])),
+        "n_calibration_windows": int(len(indices["calibration"])),
+        "n_test_windows": int(len(indices["test"])),
+        "n_test_predictions": int(actual_test.size),
+        "search_records": search_records,
+        "model_config": asdict(EpiMechConfig(**checkpoint["config"])),
+        "data_path": str(Path(data_path).resolve()),
+        "checkpoint_path": str(Path(checkpoint_path).resolve()),
+        "device": str(device),
+    }
+    (output_dir / "metrics.json").write_text(json.dumps(result, ensure_ascii=False, indent=2), encoding="utf-8")
+    lines = [
+        "# Distributional persistence hybrid benchmark",
+        "",
+        "## Validation-selected configuration",
+        "",
+        f"- Residual mode: `{selected['mode']}`",
+        f"- Neural model weight: {selected['model_weight']}",
+        f"- Interval scale: {selected['interval_scale']}",
+        "",
+        "## Test metrics",
+        "",
+        f"- WIS: {hybrid_metrics['wis']:.4f}",
+        f"- MAE: {hybrid_metrics['mae']:.4f}",
+        f"- Coverage 50/90/95%: {hybrid_metrics['coverage_50']:.4f} / {hybrid_metrics['coverage_90']:.4f} / {hybrid_metrics['coverage_95']:.4f}",
+        f"- Persistence WIS: {persistence_metrics['wis']:.4f}",
+        f"- Seasonal naive WIS: {seasonal_metrics['wis']:.4f}",
+        f"- Relative WIS vs official baseline: {official_comparison.get('relative_wis')}",
+        "",
+        "Test data were scored once after freezing the validation-selected configuration.",
+    ]
+    (output_dir / "benchmark_report.md").write_text("\n".join(lines) + "\n", encoding="utf-8")
+    return result
+
+
+def main() -> None:
+    parser = argparse.ArgumentParser(description="Run the distributional persistence hybrid benchmark")
+    parser.add_argument("--data", required=True)
+    parser.add_argument("--checkpoint", required=True)
+    parser.add_argument("--output-dir", required=True)
+    parser.add_argument("--device", default="auto")
+    parser.add_argument("--baseline-dir", default=None)
+    args = parser.parse_args()
+    result = run_hybrid_benchmark(args.data, args.checkpoint, args.output_dir, args.device, baseline_dir=args.baseline_dir)
+    print(json.dumps({key: value for key, value in result.items() if key != "search_records"}, ensure_ascii=False, indent=2))
+
+
+if __name__ == "__main__":
+    main()

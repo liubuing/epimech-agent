@@ -114,7 +114,40 @@ Because the FluSight manuscript archive ends in 2023, a second real-data benchma
 
 The extra season improves interval coverage but does not make the neural model beat persistence. Validation selects a model weight of 0.0 for the ensemble, effectively confirming that persistence is the stronger point forecast in this regime. A simple empirical ratio-quantile persistence baseline is much stronger than the neural model on FluSight (WIS 13.09 vs 38.72) and competitive on Delphi. Full results are in `artifacts/delphi_ensemble_ablation.json`.
 
-## 6. OWID cross-dataset supplementary run
+## 6. Distributional persistence hybrid
+
+A separate hybrid benchmark implements the three-step strategy:
+
+1. persistence is the point-forecast backbone;
+2. empirical calibration residual quantiles provide uncertainty (`count`, `rate`, or `ratio` mode);
+3. validation WIS selects the residual mode, neural-model weight, and interval inflation factor.
+
+The neural checkpoint is used only as an optional point-forecast component. The test split is scored once after the configuration is frozen.
+
+### FluSight 2022–23
+
+| Hybrid configuration | WIS | Relative WIS vs official | Coverage 50% | Coverage 90% | Coverage 95% |
+|---|---:|---:|---:|---:|---:|
+| Validation-selected (`rate`, neural weight 0.5, scale 5.0) | 27.32 | 0.871 | 0.293 | 0.431 | 0.482 |
+| Wider scale 7.5 | 35.34 | 1.127 | 0.355 | 0.533 | 0.639 |
+| Fixed scale 15 | 48.66 | 1.552 | 0.388 | 0.884 | 0.974 |
+| Fixed scale 20 | 52.78 | 1.683 | 0.544 | 0.986 | 1.000 |
+
+The validation-selected hybrid beats the official baseline on WIS (27.32 vs 31.35) but under-covers intervals. Increasing interval width restores coverage at the cost of WIS. This confirms a remaining validation/test regime shift rather than a simple calibration bug.
+
+### Delphi 2021–2024
+
+| Hybrid configuration | WIS | MAE | Coverage 50% | Coverage 90% | Coverage 95% |
+|---|---:|---:|---:|---:|---:|
+| Validation-selected (`ratio`, neural weight 0.0, scale 1.25) | 82.36 | 40.36 | 0.674 | 0.979 | 0.992 |
+| Persistence | 65.48 | 65.48 | — | — | — |
+| Main EpiMech-FM | 121.79 | 94.07 | 0.816 | 0.976 | 0.991 |
+
+On Delphi, validation selects pure persistence with ratio-quantile uncertainty. The hybrid improves MAE and coverage relative to the neural model but does not beat persistence WIS.
+
+Artifacts: `artifacts/flusight_hybrid/` and `artifacts/delphi_hybrid/`.
+
+## 7. OWID cross-dataset supplementary run
 
 Public compact OWID data were converted to weekly cases per 10,000 for 12 countries, with 52 weeks history and 8 weeks horizon, and trained with time-order split after fixing backward interpolation and future-control leakage.
 
@@ -147,7 +180,7 @@ The LANL Dante repository contains a reduced demonstration `dat.Rdata` for 9 sta
 
 ## 7. Validation
 
-- `python -m pytest`: **88 passed** (after benchmark additions).
+- `python -m pytest`: **91 passed** (after benchmark additions).
 - Leakage tests: future truth mutation does not change history; embargo boundaries verified.
 - Scoring tests: hand-calculated WIS, 23-quantile WIS, relative WIS, coverage, paired block bootstrap.
 - Adapter tests: NPZ shapes, metadata, HHS static features, population, baseline values do not affect inputs/targets.
@@ -163,6 +196,8 @@ The LANL Dante repository contains a reduced demonstration `dat.Rdata` for 9 sta
 - `artifacts/flusight_calibration_ablation.json`
 - `artifacts/delphi_ensemble_ablation.json`
 - `artifacts/delphi_benchmark/metrics.json`
+- `artifacts/flusight_hybrid/metrics.json`
+- `artifacts/delphi_hybrid/metrics.json`
 - `artifacts/amm_audit.json`
 - `artifacts/dante_audit.json`
 - `artifacts/owid_full_run/metrics/metrics.json`

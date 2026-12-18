@@ -47,6 +47,7 @@ python scripts/sync_agent_data.py \
 - 校准 Regime 对照：pooled validation+calibration WIS 129.64，relative scaling WIS 38.58，log-space WIS 43.69；默认仍为绝对校准（WIS 38.72）；
 - 多季节 Delphi HHS 扩展：85 训练 / 11 验证 / 6 校准 / 8 测试窗口；主模型 WIS 121.79，persistence 65.48，区间覆盖改善但点预测仍弱；
 - persistence 集成：FluSight 验证集选择模型权重 0.5；关闭校准 WIS 20.58 但 90% 覆盖仅 3.2%，加入校准 WIS 53.74；默认关闭；
+- distributional persistence hybrid：FluSight 验证集选择 `rate` 残差、神经权重 0.5、区间缩放 5.0；测试 WIS 27.32、relative WIS 0.871，优于官方 baseline 31.35，但 90% 覆盖仅 43.1%；Delphi 选择纯 persistence + ratio 分位数，WIS 82.36、90% 覆盖 97.9%；
 - OWID 补充运行：MAE 17.44，持续性基线 17.58，WAPE 99.4%，仍是弱压力测试。
 
 复现命令：
@@ -235,7 +236,7 @@ artifacts/               模型、指标、预测、Agent 任务与报告
 python -m pytest
 ```
 
-当前结果：**88 passed**。覆盖模型、API、连接器、证据、记忆、工具权限、任务规划、治理安全闸、FluSight/Delphi 适配、WIS 评分、锚点解码、集成权重和时间泄漏测试。
+当前结果：**91 passed**。覆盖模型、API、连接器、证据、记忆、工具权限、任务规划、治理安全闸、FluSight/Delphi 适配、WIS 评分、锚点解码、集成权重、hybrid 残差分位数和时间泄漏测试。
 
 ---
 

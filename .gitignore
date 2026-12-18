@@ -49,6 +49,10 @@ artifacts/agent/*_stdout.txt
 !artifacts/delphi_ensemble_ablation.json
 !artifacts/delphi_benchmark/metrics.json
 !artifacts/delphi_benchmark/benchmark_report.md
+!artifacts/flusight_hybrid/metrics.json
+!artifacts/flusight_hybrid/benchmark_report.md
+!artifacts/delphi_hybrid/metrics.json
+!artifacts/delphi_hybrid/benchmark_report.md
 !artifacts/owid_full_run/metrics/metrics.json
 !artifacts/metrics/*.json
 !artifacts/metrics/run_metadata.json
