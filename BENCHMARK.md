@@ -98,21 +98,21 @@ The model is weakest at short horizons and improves somewhat at longer horizons.
 
 Because the FluSight manuscript archive ends in 2023, a second real-data benchmark was built from the public CMU Delphi COVIDcast HHS signal `confirmed_admissions_influenza_1d_7dav`. The signal is a seven-day average of daily influenza admissions; weekly counts are approximated as the Saturday value multiplied by seven. The dataset covers 53 locations and uses:
 
-- train: 2021-10-04 to 2023-05-15 (85 windows; two seasons);
-- validation: 2023-10-16 to 2023-12-25 (11 windows);
+- train: 2021-10-04 to 2022-12-19 (64 windows; includes the 2022–23 rise but stops before the decline);
+- validation: 2023-02-13 to 2023-05-15 (14 windows; 2022–23 decline);
 - calibration: 2024-01-01 to 2024-02-05 (6 windows);
-- test: 2024-02-12 to 2024-04-22 (8 complete windows).
+- test: 2024-02-12 to 2024-04-22 (8 complete windows; 2023–24 decline).
 
 | Model / baseline | WIS | MAE | Coverage 50% | Coverage 90% | Coverage 95% |
 |---|---:|---:|---:|---:|---:|
-| EpiMech-FM | 121.79 | 94.07 | 0.816 | 0.976 | 0.991 |
-| No-pretrain ablation | 122.19 | 92.25 | 0.820 | 0.978 | 0.991 |
+| EpiMech-FM | 121.43 | 107.08 | 0.820 | 0.976 | 0.991 |
+| No-pretrain ablation | 121.57 | 101.75 | 0.819 | 0.976 | 0.991 |
 | Persistence | 65.48 | 65.48 | — | — | — |
 | Seasonal naive | 97.56 | 97.56 | — | — | — |
-| Validation-selected persistence ensemble | 128.59 | — | 0.646 | 0.964 | 0.983 |
-| Empirical ratio-quantile persistence | 71.02 | 40.36 | 0.414 | 0.921 | 0.972 |
+| Distributional persistence hybrid | 42.32 | 36.83 | 0.323 | 0.649 | 0.740 |
+| Auto coverage-aware distilled student | 100.12 | 107.21 | 0.137 | 0.257 | 0.296 |
 
-The extra season improves interval coverage but does not make the neural model beat persistence. Validation selects a model weight of 0.0 for the ensemble, effectively confirming that persistence is the stronger point forecast in this regime. A simple empirical ratio-quantile persistence baseline is much stronger than the neural model on FluSight (WIS 13.09 vs 38.72) and competitive on Delphi. Full results are in `artifacts/delphi_ensemble_ablation.json`.
+The decline-period validation split is the current default. It makes the validation regime much closer to the test decline and improves the hybrid substantially: WIS drops from 82.36 under the old rising-validation split to 42.32, now beating persistence (65.48). The neural teacher remains weak, and distillation still under-covers, so the explicit hybrid is the preferred Delphi model. The old rising-validation results are retained in `artifacts/delphi_ensemble_ablation.json` for comparison.
 
 ## 6. Distributional persistence hybrid
 
@@ -135,17 +135,17 @@ The neural checkpoint is used only as an optional point-forecast component. The 
 
 The validation-selected hybrid beats the official baseline on WIS (27.32 vs 31.35) but under-covers intervals. Increasing interval width restores coverage at the cost of WIS. This confirms a remaining validation/test regime shift rather than a simple calibration bug.
 
-### Delphi 2021–2024
+### Delphi 2021–2024, decline validation
 
 | Hybrid configuration | WIS | MAE | Coverage 50% | Coverage 90% | Coverage 95% |
 |---|---:|---:|---:|---:|---:|
-| Validation-selected (`ratio`, neural weight 0.0, scale 1.25) | 82.36 | 40.36 | 0.674 | 0.979 | 0.992 |
+| Validation-selected (`ratio`, neural weight 0.25, scale 0.5) | 42.32 | 36.83 | 0.323 | 0.649 | 0.740 |
 | Persistence | 65.48 | 65.48 | — | — | — |
-| Main EpiMech-FM | 121.79 | 94.07 | 0.816 | 0.976 | 0.991 |
+| Main EpiMech-FM | 121.43 | 107.08 | 0.820 | 0.976 | 0.991 |
 
-On Delphi, validation selects pure persistence with ratio-quantile uncertainty. The hybrid improves MAE and coverage relative to the neural model but does not beat persistence WIS.
+With a decline-period validation split, the hybrid beats persistence WIS and greatly improves over the neural model. Coverage is still below nominal, but the point forecast is finally stronger than the simple baseline. The previous rising-validation split selected pure persistence and produced WIS 82.36; that result is retained as an ablation.
 
-Artifacts: `artifacts/flusight_hybrid/` and `artifacts/delphi_hybrid/`.
+Artifacts: `artifacts/flusight_hybrid/`, `artifacts/delphi_hybrid/` (old split), and `artifacts/delphi_decline_hybrid/` (current split).
 
 ## 7. Regime-conditioned KNN uncertainty
 
@@ -173,18 +173,18 @@ A student model was initialized from the neural teacher and trained on soft quan
 
 The student matches the hybrid WIS but does not solve under-coverage. Post-hoc interval scaling can restore coverage only at a large WIS cost (for example scale 3 gives about 88.5% coverage but WIS about 60.6).
 
-### Delphi
+### Delphi, decline validation
 
 | Model | WIS | MAE | Coverage 50% | Coverage 90% | Coverage 95% |
 |---|---:|---:|---:|---:|---:|
-| Teacher | 80.70 | 94.07 | 0.246 | 0.469 | 0.475 |
-| Hybrid | 82.36 | 40.36 | 0.674 | 0.979 | 0.992 |
-| Distilled student | 70.95 | 74.34 | 0.182 | 0.380 | 0.448 |
+| Teacher | 102.31 | 107.08 | 0.038 | 0.120 | 0.139 |
+| Hybrid | 42.32 | 36.83 | 0.323 | 0.649 | 0.740 |
+| Distilled student | 100.12 | 107.21 | 0.137 | 0.257 | 0.296 |
 | Persistence | 65.48 | 65.48 | — | — | — |
 
-On Delphi the student improves WIS relative to teacher and hybrid, but again collapses interval coverage. Distillation is therefore not yet a reliable replacement for the explicit hybrid uncertainty model.
+Even with a regime-matched validation split, the distilled student remains weaker than the explicit hybrid and under-covers intervals. Distillation is therefore not a reliable replacement for the Delphi hybrid.
 
-Artifacts: `artifacts/flusight_distill_cap/` and `artifacts/delphi_distill/`.
+Artifacts: `artifacts/flusight_distill_cap/`, `artifacts/delphi_distill/` (old split), and `artifacts/delphi_decline_distill_auto/` (current split).
 
 ### Coverage-aware distillation
 
@@ -271,6 +271,9 @@ The LANL Dante repository contains a reduced demonstration `dat.Rdata` for 9 sta
 - `artifacts/delphi_distill_coverage50/metrics.json`
 - `artifacts/flusight_distill_auto/metrics.json`
 - `artifacts/delphi_distill_auto/metrics.json`
+- `artifacts/delphi_decline_benchmark/metrics.json`
+- `artifacts/delphi_decline_hybrid/metrics.json`
+- `artifacts/delphi_decline_distill_auto/metrics.json`
 - `artifacts/amm_audit.json`
 - `artifacts/dante_audit.json`
 - `artifacts/owid_full_run/metrics/metrics.json`

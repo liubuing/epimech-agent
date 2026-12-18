@@ -1,0 +1,137 @@
+{
+  "benchmark": "hybrid_distillation",
+  "hybrid_configuration": {
+    "mode": "ratio",
+    "model_weight": 0.25,
+    "interval_scale": 0.5,
+    "validation_metrics": {
+      "wis": 7.755940112850594,
+      "mae": 6.7503990706334,
+      "rmse": 11.610920978679548,
+      "coverage_50": 0.30997304582210244,
+      "coverage_90": 0.5801886792452831,
+      "coverage_95": 0.6438679245283019
+    }
+  },
+  "training": {
+    "history": [
+      {
+        "epoch": 1,
+        "train_loss": 189.21417999267578,
+        "validation_wis": 46.25759028502048,
+        "validation_coverage_90": 0.9976415094339622,
+        "validation_coverage_95": 0.9983153638814016,
+        "validation_objective": 46.25759028502048
+      },
+      {
+        "epoch": 2,
+        "train_loss": 49.06946563720703,
+        "validation_wis": 29.414957038628852,
+        "validation_coverage_90": 0.9255390835579514,
+        "validation_coverage_95": 0.9649595687331537,
+        "validation_objective": 29.414957038628852
+      },
+      {
+        "epoch": 3,
+        "train_loss": 18.729243278503418,
+        "validation_wis": 26.17932885152132,
+        "validation_coverage_90": 0.8733153638814016,
+        "validation_coverage_95": 0.9194743935309974,
+        "validation_objective": 28.25940689332656
+      },
+      {
+        "epoch": 4,
+        "train_loss": 10.543235301971436,
+        "validation_wis": 26.85843116271519,
+        "validation_coverage_90": 0.7109164420485176,
+        "validation_coverage_95": 0.8571428571428571,
+        "validation_objective": 37.10936935695918
+      },
+      {
+        "epoch": 5,
+        "train_loss": 7.1619532108306885,
+        "validation_wis": 25.908668876621558,
+        "validation_coverage_90": 0.6034366576819407,
+        "validation_coverage_95": 0.6731805929919138,
+        "validation_objective": 46.75599992222913
+      },
+      {
+        "epoch": 6,
+        "train_loss": 5.259180307388306,
+        "validation_wis": 27.34452459299957,
+        "validation_coverage_90": 0.5276280323450134,
+        "validation_coverage_95": 0.7014824797843666,
+        "validation_objective": 49.91912892420514
+      },
+      {
+        "epoch": 7,
+        "train_loss": 4.115156173706055,
+        "validation_wis": 22.519308345764326,
+        "validation_coverage_90": 0.4191374663072776,
+        "validation_coverage_95": 0.49359838274932616,
+        "validation_objective": 56.59681774914378
+      },
+      {
+        "epoch": 8,
+        "train_loss": 2.944056749343872,
+        "validation_wis": 17.25373881674074,
+        "validation_coverage_90": 0.44305929919137466,
+        "validation_coverage_95": 0.5431266846361186,
+        "validation_objective": 48.660712218273645
+      },
+      {
+        "epoch": 9,
+        "train_loss": 2.3414846658706665,
+        "validation_wis": 14.484903575411945,
+        "validation_coverage_90": 0.568733153638814,
+        "validation_coverage_95": 0.6634097035040432,
+        "validation_objective": 36.949256420302746
+      }
+    ],
+    "best_epoch": 3,
+    "best_validation_objective": 28.25940689332656,
+    "coverage_weight": 36.35849015358049,
+    "width_loss_weight": 0.6,
+    "student_residual_scale": 6.0
+  },
+  "test_metrics": {
+    "student": {
+      "wis": 100.12168799222704,
+      "mae": 107.21172171074919,
+      "rmse": 174.35475020171748,
+      "coverage_50": 0.13679245283018868,
+      "coverage_90": 0.25707547169811323,
+      "coverage_95": 0.2959905660377358
+    },
+    "teacher": {
+      "wis": 102.31178368265292,
+      "mae": 107.07783516263233,
+      "rmse": 171.80031114496788,
+      "coverage_50": 0.038325471698113206,
+      "coverage_90": 0.12028301886792453,
+      "coverage_95": 0.1391509433962264
+    },
+    "hybrid": {
+      "wis": 42.32169657595809,
+      "mae": 36.83081522077161,
+      "rmse": 69.82951863033625,
+      "coverage_50": 0.3231132075471698,
+      "coverage_90": 0.6491745283018868,
+      "coverage_95": 0.7399764150943396
+    },
+    "persistence": {
+      "wis": 65.47523584835372,
+      "mae": 65.47523584835372,
+      "rmse": 111.43836078607771,
+      "coverage_50": 0.02830188679245283,
+      "coverage_90": 0.02830188679245283,
+      "coverage_95": 0.02830188679245283
+    }
+  },
+  "n_test_windows": 8,
+  "n_test_predictions": 1696,
+  "data_path": "D:\\biological\\传染病模型\\artifacts\\delphi_flu_decline_data.npz",
+  "teacher_checkpoint": "D:\\biological\\传染病模型\\artifacts\\delphi_decline_benchmark\\checkpoints\\epimech_fm.pt",
+  "student_checkpoint": "D:\\biological\\传染病模型\\artifacts\\delphi_decline_distill_auto\\student.pt",
+  "device": "cuda"
+}

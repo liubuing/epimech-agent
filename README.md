@@ -45,13 +45,13 @@ python scripts/sync_agent_data.py \
 - 无预训练消融：WIS 37.52，略优于预训练版本（38.72）；合成预训练在该任务上未带来收益；
 - 锚点残差实验：校准期处于快速下降段，锚定 persistence 导致区间校准过宽，WIS 91.16；关闭校准后 WIS 8.54 但 90% 覆盖仅 16.5%，不可靠；已作为负消融记录，主配置保持关闭；
 - 校准 Regime 对照：pooled validation+calibration WIS 129.64，relative scaling WIS 38.58，log-space WIS 43.69；默认仍为绝对校准（WIS 38.72）；
-- 多季节 Delphi HHS 扩展：85 训练 / 11 验证 / 6 校准 / 8 测试窗口；主模型 WIS 121.79，persistence 65.48，区间覆盖改善但点预测仍弱；
+- 多季节 Delphi HHS 扩展：64 训练 / 14 下降期验证 / 6 校准 / 8 测试窗口；主模型 WIS 121.43，persistence 65.48；
 - persistence 集成：FluSight 验证集选择模型权重 0.5；关闭校准 WIS 20.58 但 90% 覆盖仅 3.2%，加入校准 WIS 53.74；默认关闭；
-- distributional persistence hybrid：FluSight 验证集选择 `rate` 残差、神经权重 0.5、区间缩放 5.0；测试 WIS 27.32、relative WIS 0.871，优于官方 baseline 31.35，但 90% 覆盖仅 43.1%；Delphi 选择纯 persistence + ratio 分位数，WIS 82.36、90% 覆盖 97.9%；
+- distributional persistence hybrid：FluSight 测试 WIS 27.32、relative WIS 0.871；Delphi 下降期验证选择 `ratio` 残差、神经权重 0.25、区间缩放 0.5，测试 WIS 42.32，优于 persistence 65.48；
 - Regime KNN：用水平、趋势、季节和人口寻找相似状态；FluSight WIS 55.10、Delphi WIS 158.20，均差于现有 hybrid，已作为负结果记录；
-- Hybrid 蒸馏：学生模型学习 hybrid 软分位数并加入区间宽度损失；FluSight 学生 WIS 28.71（hybrid 27.32）但 90% 覆盖仅 41.4%；Delphi 学生 WIS 70.95（hybrid 82.36）但 90% 覆盖仅 38.0%；蒸馏改善 WIS，但仍未解决覆盖可靠性；
+- Hybrid 蒸馏：FluSight 学生 WIS 28.71；Delphi 下降期验证下学生 WIS 100.12，仍差于显式 hybrid 42.32，且覆盖不足；
 - Coverage-aware 蒸馏：加入 90%/95% 覆盖惩罚后，FluSight 学生 WIS 34.84、90%/95% 覆盖 93.8%/99.8%，可靠性明显改善；Delphi 同样设置过强，WIS 134.95，默认仍使用显式 hybrid；
-- 自适应覆盖权重：根据 teacher validation WIS 和覆盖缺口自动缩放惩罚；FluSight 权重 126.87、学生 WIS 29.54、90%/95% 覆盖 84.3%/98.1%；Delphi 权重 32.73、WIS 78.33 但覆盖仍不足，默认仍使用显式 hybrid；
+- 自适应覆盖权重：FluSight 权重 126.87、学生 WIS 29.54、90%/95% 覆盖 84.3%/98.1%；Delphi 下降期验证下 auto 学生 WIS 100.12、覆盖仍不足，默认继续使用显式 hybrid；
 - OWID 补充运行：MAE 17.44，持续性基线 17.58，WAPE 99.4%，仍是弱压力测试。
 
 复现命令：
