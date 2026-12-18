@@ -126,6 +126,18 @@ The same decline-validation protocol was run for two test seasons:
 
 The hybrid is consistently much better than the neural teacher and better than persistence on average, but it does not beat persistence in both individual seasons. Interval coverage remains below nominal. This supports the hybrid as the default Delphi research model while keeping persistence as a mandatory baseline and coverage limitation explicit. Full summary: `artifacts/delphi_rolling_summary.json`.
 
+### Calibration-based interval scaling
+
+An optional interval-scale selector was added. It uses leave-one-forecast-window-out predictions on the current season's calibration windows and selects the scale minimizing WIS plus a 90%/95% under-coverage penalty.
+
+| Dataset | Validation scale | Calibration scale | WIS with calibration scale | Coverage 90% | Coverage 95% |
+|---|---:|---:|---:|---:|---:|
+| FluSight | 7.5 | 7.5 | 35.34 | 0.533 | 0.639 |
+| Delphi 2022–23 | 3.0 | 10.0 | 23.31 | 0.784 | 0.898 |
+| Delphi 2023–24 | 0.5 | 1.25 | 68.30 | 0.963 | 0.986 |
+
+Calibration-based scaling improves coverage, especially for Delphi 2023–24, but increases WIS relative to the validation-selected hybrid. It is therefore an optional reliability-oriented mode, not the default point-forecast configuration. The WIS–coverage tradeoff remains explicit.
+
 ## 6. Distributional persistence hybrid
 
 A separate hybrid benchmark implements the three-step strategy:
@@ -257,7 +269,7 @@ The LANL Dante repository contains a reduced demonstration `dat.Rdata` for 9 sta
 
 ## 7. Validation
 
-- `python -m pytest`: **95 passed** (after benchmark additions).
+- `python -m pytest`: **96 passed** (after benchmark additions).
 - Leakage tests: future truth mutation does not change history; embargo boundaries verified.
 - Scoring tests: hand-calculated WIS, 23-quantile WIS, relative WIS, coverage, paired block bootstrap.
 - Adapter tests: NPZ shapes, metadata, HHS static features, population, baseline values do not affect inputs/targets.
@@ -289,6 +301,9 @@ The LANL Dante repository contains a reduced demonstration `dat.Rdata` for 9 sta
 - `artifacts/delphi_2023_benchmark/metrics.json`
 - `artifacts/delphi_2023_hybrid/metrics.json`
 - `artifacts/delphi_rolling_summary.json`
+- `artifacts/delphi_2023_hybrid_calcal/metrics.json`
+- `artifacts/delphi_decline_hybrid_calcal/metrics.json`
+- `artifacts/flusight_hybrid_calcal/metrics.json`
 - `artifacts/amm_audit.json`
 - `artifacts/dante_audit.json`
 - `artifacts/owid_full_run/metrics/metrics.json`

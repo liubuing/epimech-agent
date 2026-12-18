@@ -257,4 +257,4 @@ agent = EpiMechAgent(permissions=["approve:intervention"])
 python -m pytest
 ```
 
-当前结果：**95 passed**。覆盖模型、API、连接器、证据、记忆、工具权限、任务规划、治理安全闸、FluSight/Delphi 适配、WIS 评分、锚点解码、集成权重、hybrid 残差分位数、Regime KNN、蒸馏损失、自适应覆盖权重和时间泄漏测试。
+当前结果：**96 passed**。覆盖模型、API、连接器、证据、记忆、工具权限、任务规划、治理安全闸、FluSight/Delphi 适配、WIS 评分、锚点解码、集成权重、hybrid 残差分位数、Regime KNN、蒸馏损失、自适应覆盖权重、校准集区间缩放和时间泄漏测试。

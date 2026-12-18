@@ -146,7 +146,7 @@ EpiMech-Agent 通过白名单工具调用模型、数据连接器、证据库和
 
 ## Agent 验证
 
-- `python -m pytest`：95 passed；
+- `python -m pytest`：96 passed；
 - 人类传染病治理任务：8 个方案卡、8 个证据 ID、8 项审批要求；
 - 植物害虫生物防治任务：6 个生物治理方案卡；
 - 危险请求：被安全闸拒绝；
@@ -165,6 +165,7 @@ FluSight 2021–22/2022–23 论文固定版本，53 个州/DC/PR/VI 地点，23
 - 校准 Regime 消融：pooled calibration WIS 129.64，relative scaling 38.58，log-space 43.69；默认绝对校准 WIS 38.72。
 - 多季节 Delphi HHS（下降期 validation）：主模型 WIS 121.43，persistence 65.48；hybrid WIS 42.32，已优于 persistence。
 - Delphi 滚动下降季节：2022–23/2023–24 hybrid WIS 13.38/42.32，均值 27.85；teacher 均值 78.67，persistence 均值 37.08。hybrid 平均更优，但覆盖仍不足。
+- 校准集区间缩放：Delphi 2023–24 90%/95% 覆盖 0.963/0.986，但 WIS 68.30；作为可靠性优先的可选模式。
 - persistence 集成：验证集选择权重 0.5；无校准 WIS 20.58 但覆盖严重不足，校准后 WIS 53.74；默认关闭。
 - distributional persistence hybrid：FluSight WIS 27.32、relative WIS 0.871，但 90% 覆盖 0.431；Delphi 下降期 validation 下 WIS 42.32、90% 覆盖 0.649。Delphi 默认使用该 hybrid。
 - Regime KNN：FluSight WIS 55.10、Delphi WIS 158.20，未超过 hybrid 或 persistence，仅作为负结果保留。

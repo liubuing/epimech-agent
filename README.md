@@ -47,6 +47,7 @@ python scripts/sync_agent_data.py \
 - 校准 Regime 对照：pooled validation+calibration WIS 129.64，relative scaling WIS 38.58，log-space WIS 43.69；默认仍为绝对校准（WIS 38.72）；
 - 多季节 Delphi HHS 扩展：64 训练 / 14 下降期验证 / 6 校准 / 8 测试窗口；主模型 WIS 121.43，persistence 65.48；
 - Delphi 滚动下降季节验证：2022–23 hybrid WIS 13.38、2023–24 hybrid WIS 42.32，均值 27.85，优于 teacher 均值 78.67 和 persistence 均值 37.08；但单个赛季并非都超过 persistence，区间覆盖仍不足；
+- 校准集区间缩放：使用当前季节 calibration 留一窗口交叉验证选择区间宽度；Delphi 2023–24 90% 覆盖提升到 96.3%，但 WIS 升至 68.30；作为可靠性优先的可选模式；
 - persistence 集成：FluSight 验证集选择模型权重 0.5；关闭校准 WIS 20.58 但 90% 覆盖仅 3.2%，加入校准 WIS 53.74；默认关闭；
 - distributional persistence hybrid：FluSight 测试 WIS 27.32、relative WIS 0.871；Delphi 下降期验证选择 `ratio` 残差、神经权重 0.25、区间缩放 0.5，测试 WIS 42.32，优于 persistence 65.48；
 - Regime KNN：用水平、趋势、季节和人口寻找相似状态；FluSight WIS 55.10、Delphi WIS 158.20，均差于现有 hybrid，已作为负结果记录；
@@ -241,7 +242,7 @@ artifacts/               模型、指标、预测、Agent 任务与报告
 python -m pytest
 ```
 
-当前结果：**95 passed**。覆盖模型、API、连接器、证据、记忆、工具权限、任务规划、治理安全闸、FluSight/Delphi 适配、WIS 评分、锚点解码、集成权重、hybrid 残差分位数、Regime KNN、蒸馏损失、自适应覆盖权重和时间泄漏测试。
+当前结果：**96 passed**。覆盖模型、API、连接器、证据、记忆、工具权限、任务规划、治理安全闸、FluSight/Delphi 适配、WIS 评分、锚点解码、集成权重、hybrid 残差分位数、Regime KNN、蒸馏损失、自适应覆盖权重、校准集区间缩放和时间泄漏测试。
 
 ---
 

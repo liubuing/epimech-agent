@@ -5,6 +5,7 @@ from epifoundation.benchmark.hybrid import (
     persistence_quantiles,
     residual_quantiles,
     scale_intervals,
+    select_calibration_interval_scale,
     select_hybrid_configuration,
 )
 
@@ -61,3 +62,21 @@ def test_validation_selects_pure_persistence_when_neural_is_bad():
     )
     assert selected["model_weight"] == 0.0
     assert records
+
+
+def test_calibration_interval_scale_selection_returns_records():
+    arrays = _arrays()
+    indices = np.arange(2)
+    neural = np.zeros((2, 4, 3, len(QUANTILES)), dtype=np.float64)
+    configuration = {"mode": "rate", "model_weight": 0.0}
+    scale, records = select_calibration_interval_scale(
+        arrays,
+        indices,
+        neural,
+        configuration,
+        interval_scales=[1.0, 2.0],
+        coverage_weight=10.0,
+    )
+    assert scale in {1.0, 2.0}
+    assert len(records) == 2
+    assert all("objective" in record for record in records)

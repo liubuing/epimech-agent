@@ -140,6 +140,40 @@ def select_hybrid_configuration(
     return best, records
 
 
+def select_calibration_interval_scale(
+    arrays: dict[str, np.ndarray],
+    calibration_indices: np.ndarray,
+    neural_calibration_counts: np.ndarray,
+    configuration: dict[str, Any],
+    interval_scales: list[float],
+    coverage_weight: float = 300.0,
+) -> tuple[float, list[dict[str, float]]]:
+    records: list[dict[str, float]] = []
+    best_scale = float(interval_scales[0])
+    best_objective = float("inf")
+    for interval_scale in interval_scales:
+        predictions = []
+        actuals = []
+        for held_out in calibration_indices:
+            train_indices = calibration_indices[calibration_indices != held_out]
+            residual_q = residual_quantiles(arrays, train_indices, configuration["mode"])
+            persistence = persistence_quantiles(arrays, np.asarray([held_out]), residual_q, configuration["mode"])
+            local_index = int(np.flatnonzero(calibration_indices == held_out)[0])
+            neural = neural_calibration_counts[local_index : local_index + 1]
+            blended = (1.0 - configuration["model_weight"]) * persistence + configuration["model_weight"] * neural
+            predictions.append(scale_intervals(blended, float(interval_scale)))
+            actuals.append(arrays["target_counts"][held_out : held_out + 1])
+        metrics = _score(np.concatenate(predictions), np.concatenate(actuals))
+        under_90 = max(0.0, 0.9 - metrics["coverage_90"])
+        under_95 = max(0.0, 0.95 - metrics["coverage_95"])
+        objective = metrics["wis"] + float(coverage_weight) * (under_90 + under_95)
+        records.append({"interval_scale": float(interval_scale), "objective": objective, **metrics})
+        if objective < best_objective:
+            best_objective = objective
+            best_scale = float(interval_scale)
+    return best_scale, records
+
+
 def run_hybrid_benchmark(
     data_path: str | Path,
     checkpoint_path: str | Path,
@@ -149,6 +183,8 @@ def run_hybrid_benchmark(
     model_weights: list[float] | None = None,
     interval_scales: list[float] | None = None,
     baseline_dir: str | Path | None = None,
+    scale_selection: str = "validation",
+    calibration_coverage_weight: float = 300.0,
 ) -> dict[str, Any]:
     device = torch.device("cuda" if torch.cuda.is_available() else "cpu") if device_value == "auto" else torch.device(device_value)
     arrays = load_arrays(data_path)
@@ -169,7 +205,7 @@ def run_hybrid_benchmark(
 
     modes = modes or ["count", "rate", "ratio"]
     model_weights = model_weights or [0.0, 0.25, 0.5, 0.75, 1.0]
-    interval_scales = interval_scales or [0.5, 0.75, 1.0, 1.25, 1.5, 2.0, 2.5, 3.0, 4.0, 5.0]
+    interval_scales = interval_scales or [0.5, 0.75, 1.0, 1.25, 1.5, 2.0, 2.5, 3.0, 4.0, 5.0, 7.5, 10.0]
     selected, search_records = select_hybrid_configuration(
         arrays,
         indices["validation"],
@@ -179,6 +215,23 @@ def run_hybrid_benchmark(
         model_weights,
         interval_scales,
     )
+    calibration_scale_records: list[dict[str, float]] = []
+    if scale_selection == "calibration":
+        neural_calibration_rate, _ = _predict_quantiles(model, loaders["calibration"], normalizer, device)
+        neural_calibration_counts = neural_calibration_rate * (arrays["population"][None, None, :] / 100000.0)[..., None]
+        selected_scale, calibration_scale_records = select_calibration_interval_scale(
+            arrays,
+            indices["calibration"],
+            neural_calibration_counts,
+            selected,
+            interval_scales,
+            coverage_weight=calibration_coverage_weight,
+        )
+        selected["validation_interval_scale"] = selected["interval_scale"]
+        selected["interval_scale"] = selected_scale
+        selected["interval_scale_selection"] = "calibration_leave_one_window_out"
+    elif scale_selection != "validation":
+        raise ValueError("scale_selection must be 'validation' or 'calibration'.")
 
     population_scale = arrays["population"][None, None, :] / 100_000.0
     neural_test_counts = neural_test * population_scale[..., None]
@@ -267,6 +320,9 @@ def run_hybrid_benchmark(
         "n_test_windows": int(len(indices["test"])),
         "n_test_predictions": int(actual_test.size),
         "search_records": search_records,
+        "calibration_scale_records": calibration_scale_records,
+        "scale_selection": scale_selection,
+        "calibration_coverage_weight": float(calibration_coverage_weight),
         "model_config": asdict(EpiMechConfig(**checkpoint["config"])),
         "data_path": str(Path(data_path).resolve()),
         "checkpoint_path": str(Path(checkpoint_path).resolve()),
@@ -280,6 +336,7 @@ def run_hybrid_benchmark(
         "",
         f"- Residual mode: `{selected['mode']}`",
         f"- Neural model weight: {selected['model_weight']}",
+        f"- Interval scale selection: `{selected.get('interval_scale_selection', 'validation')}`",
         f"- Interval scale: {selected['interval_scale']}",
         "",
         "## Test metrics",
@@ -291,7 +348,7 @@ def run_hybrid_benchmark(
         f"- Seasonal naive WIS: {seasonal_metrics['wis']:.4f}",
         f"- Relative WIS vs official baseline: {official_comparison.get('relative_wis')}",
         "",
-        "Test data were scored once after freezing the validation-selected configuration.",
+        "Test data were scored once after freezing the selected configuration.",
     ]
     (output_dir / "benchmark_report.md").write_text("\n".join(lines) + "\n", encoding="utf-8")
     return result
@@ -304,9 +361,19 @@ def main() -> None:
     parser.add_argument("--output-dir", required=True)
     parser.add_argument("--device", default="auto")
     parser.add_argument("--baseline-dir", default=None)
+    parser.add_argument("--scale-selection", choices=["validation", "calibration"], default="validation")
+    parser.add_argument("--calibration-coverage-weight", type=float, default=300.0)
     args = parser.parse_args()
-    result = run_hybrid_benchmark(args.data, args.checkpoint, args.output_dir, args.device, baseline_dir=args.baseline_dir)
-    print(json.dumps({key: value for key, value in result.items() if key != "search_records"}, ensure_ascii=False, indent=2))
+    result = run_hybrid_benchmark(
+        args.data,
+        args.checkpoint,
+        args.output_dir,
+        args.device,
+        baseline_dir=args.baseline_dir,
+        scale_selection=args.scale_selection,
+        calibration_coverage_weight=args.calibration_coverage_weight,
+    )
+    print(json.dumps({key: value for key, value in result.items() if key not in {"search_records", "calibration_scale_records"}}, ensure_ascii=False, indent=2))
 
 
 if __name__ == "__main__":
