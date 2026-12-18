@@ -43,6 +43,10 @@ class EpiMechAgent:
 
         self.memory = MemoryStore(agent_config.get("db_path", str(self.output_dir / "memory.sqlite")))
 
+        from .approvals import ApprovalStore
+
+        self.approval_store = ApprovalStore(agent_config.get("db_path", str(self.output_dir / "memory.sqlite")))
+
         from .evidence import EvidenceStore
 
         try:
@@ -76,6 +80,12 @@ class EpiMechAgent:
         from .bio import BioControlEngine
 
         self.bio_engine = BioControlEngine(knowledge_path)
+
+        from .human_bio import HumanBioCountermeasureEngine
+        from .natural_enemies import NaturalEnemyEngine
+
+        self.human_bio_engine = HumanBioCountermeasureEngine()
+        self.natural_enemy_engine = NaturalEnemyEngine()
         self.registry = ToolRegistry()
         for spec in build_default_tools():
             self.registry.register(spec)
@@ -173,7 +183,10 @@ class EpiMechAgent:
                 "output_dir": str(self.output_dir),
                 "governance_engine": self.governance_engine,
                 "bio_engine": self.bio_engine,
+                "human_bio_engine": self.human_bio_engine,
+                "natural_enemy_engine": self.natural_enemy_engine,
                 "safety_gate": self.safety_gate,
+                "approval_store": self.approval_store,
                 "results": {},
                 "hybrid_metrics_paths": self.hybrid_metrics_paths,
                 "default_checkpoint": self.default_checkpoint,
@@ -292,7 +305,10 @@ class EpiMechAgent:
                 "output_dir": str(self.output_dir),
                 "governance_engine": self.governance_engine,
                 "bio_engine": self.bio_engine,
+                "human_bio_engine": self.human_bio_engine,
+                "natural_enemy_engine": self.natural_enemy_engine,
                 "safety_gate": self.safety_gate,
+                "approval_store": self.approval_store,
                 "results": {},
                 "hybrid_metrics_paths": self.hybrid_metrics_paths,
                 "default_checkpoint": self.default_checkpoint,
@@ -331,7 +347,7 @@ class EpiMechAgent:
             memory=self.memory,
             evidence_store=self.evidence_store,
             connector_registry=self.connector_registry,
-            metadata={"output_dir": str(self.output_dir)},
+            metadata={"output_dir": str(self.output_dir), "approval_store": self.approval_store},
         )
         result = self.registry.execute("data.sync", {"source": source, **kwargs}, context)
         if result.status == ToolStatus.SUCCESS and result.data_version and hasattr(self.memory, "list_models"):
@@ -372,3 +388,5 @@ class EpiMechAgent:
     def close(self) -> None:
         if hasattr(self.memory, "close"):
             self.memory.close()
+        if hasattr(self.approval_store, "close"):
+            self.approval_store.close()

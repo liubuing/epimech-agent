@@ -253,16 +253,21 @@ agent = EpiMechAgent(permissions=["approve:intervention"])
 
 ## 9. Agent 自有工具与 MCP
 
-Agent 当前注册 13 个白名单工具，覆盖数据、证据、模型预测、反事实、归因、干预优化、hybrid 双模式、评估、生物治理、治理报告和安全评估。
+Agent 当前注册 20 个白名单工具，覆盖数据增量同步、证据写入、模型预测、反事实、归因、干预优化、hybrid 双模式、评估、人类生物对策、植物天敌/生防、治理审批和安全评估。
 
-MCP Server 位于 `src/epifoundation/agent/mcp_server.py`，提供：
+MCP Server 位于 `src/epifoundation/agent/mcp_server.py`，提供 15 个 MCP 工具，包括：
 
 - `epimech_status`：状态与工具数量；
 - `epimech_list_tools`：工具 schema、权限和风险等级；
 - `epimech_call_tool`：调用任意白名单工具；
 - `epimech_run_task`：运行受治理的多步骤任务；
 - `epimech_hybrid_compare`：返回 WIS 最优与覆盖优先模式；
-- `epimech_data_status`、`epimech_evidence_search`、`epimech_forecast`：常用快捷工具。
+- `epimech_data_status`、`epimech_evidence_search`、`epimech_forecast`：常用快捷工具；
+- `epimech_data_sync`、`epimech_evidence_ingest`：增量数据与版本化证据写入；
+- `epimech_human_countermeasures`、`epimech_natural_enemies`：人类生物对策与植物天敌/生防知识库；
+- `epimech_approval_create`、`epimech_approval_list`、`epimech_approval_decide`：人类审批工作流。
+
+审批流使用 SQLite 保存请求、角色、决策、评论和状态。只有所有必需角色批准后，请求才变为 `approved`；任何拒绝都会使请求变为 `rejected`。审批通过不会自动执行采购、发布、施药、隔离、接种或治疗。
 
 启动 stdio MCP：
 
@@ -278,4 +283,4 @@ MCP 客户端配置示例见 `configs/mcp.json`。高风险工具仍受权限闸
 python -m pytest
 ```
 
-当前结果：**98 passed**。覆盖模型、API、连接器、证据、记忆、工具权限、任务规划、治理安全闸、FluSight/Delphi 适配、WIS 评分、锚点解码、集成权重、hybrid 残差分位数、Regime KNN、蒸馏损失、自适应覆盖权重、校准集区间缩放、Agent 工具和 MCP 集成。
+当前结果：**100 passed**。覆盖模型、API、连接器、证据、记忆、工具权限、任务规划、治理安全闸、FluSight/Delphi 适配、WIS 评分、锚点解码、集成权重、hybrid 残差分位数、Regime KNN、蒸馏损失、自适应覆盖权重、校准集区间缩放、领域工具、审批流和 MCP 集成。

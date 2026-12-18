@@ -1,0 +1,75 @@
+schema_version: "1.0"
+description: "高层人类生物对策证据卡；不包含用药参数、制造、培养或给药方案。"
+options:
+  - option_id: human.vaccine_platform
+    title: 疫苗平台评估与接种治理
+    category: vaccine
+    domains: [human]
+    pathogen_groups: [respiratory_virus, general]
+    mechanism: 通过抗原呈递建立特异性免疫记忆，降低感染、重症或传播风险。"
+    applicability: [已有可用或可快速评估的疫苗平台, 已明确目标人群与监管路径, 具备药物警戒和冷链能力]
+    contraindications: [不能替代急性期治疗, 需核验禁忌证与特殊人群证据, 不应把动物或体外结果外推为人群疗效]
+    evidence_level: guideline_and_trials_required
+    cost: high
+    feasibility: medium
+    controllability: medium
+    monitoring: [接种覆盖, 不良事件, 重症与住院变化, 病毒株匹配, 群体免疫异质性]
+    review_triggers: [新变种, 安全性信号, 有效性下降, 供应或冷链中断]
+    rollback: [暂停特定批次或人群, 启动药物警戒, 复审平台与抗原匹配]
+    approval_required: true
+    bio_related: true
+    evidence_ids: [kb:human_bio:v1#vaccine]
+  - option_id: human.monoclonal_antibody
+    title: 单克隆抗体/被动免疫证据评估
+    category: antibody
+    domains: [human]
+    pathogen_groups: [respiratory_virus, general]
+    mechanism: 提供即时被动免疫，可能用于暴露后预防或特定人群治疗，效果取决于抗原匹配与变异。"
+    applicability: [存在经监管批准或严格临床试验支持的产品, 目标人群获益大于风险, 具备输注与监测能力]
+    contraindications: [变异可导致中和能力下降, 需关注输注反应与罕见不良事件, 不能替代疫苗和公共卫生措施]
+    evidence_level: trials_and_regulatory_required
+    cost: high
+    feasibility: low_medium
+    controllability: medium
+    monitoring: [抗原匹配, 中和活性, 不良事件, 临床结局, 可及性]
+    review_triggers: [新变种, 疗效信号下降, 安全性警示, 供应变化]
+    rollback: [暂停使用, 更新抗体组合, 启动安全性复审]
+    approval_required: true
+    bio_related: true
+    evidence_ids: [kb:human_bio:v1#antibody]
+  - option_id: human.antiviral
+    title: 抗病毒治疗证据与可及性治理
+    category: antiviral
+    domains: [human]
+    pathogen_groups: [respiratory_virus, general]
+    mechanism: 抑制病毒复制或特定生命周期环节，降低重症风险，通常强调早期识别与合理用药。"
+    applicability: [有监管批准或高质量临床证据, 明确高风险人群与用药窗口, 具备相互作用和器官功能审查能力]
+    contraindications: [不能提供具体处方或用药参数, 需核验耐药、相互作用、妊娠和器官功能证据, 避免无证据叠加用药]
+    evidence_level: trials_and_guidelines_required
+    cost: medium_high
+    feasibility: medium
+    controllability: medium
+    monitoring: [治疗时机, 临床结局, 不良事件, 耐药信号, 可及性]
+    review_triggers: [耐药信号, 新指南, 供应中断, 新人群证据]
+    rollback: [暂停特定方案, 更新指南, 启动药物警戒]
+    approval_required: true
+    bio_related: true
+    evidence_ids: [kb:human_bio:v1#antiviral]
+  - option_id: human.supportive_immunity
+    title: 支持性免疫与临床管理证据
+    category: supportive_care
+    domains: [human]
+    pathogen_groups: [general]
+    mechanism: 通过临床支持、器官保护和合并症管理改善结局，需由临床团队按指南实施。"
+    applicability: [有明确临床指南与本地能力, 关注高危人群和医疗容量, 具备质量控制和不良事件监测]
+    contraindications: [不属于自行实施建议, 需避免未经验证的免疫调节干预, 必须由有资质的临床人员决策]
+    evidence_level: guidelines_required
+    cost: medium
+    feasibility: medium
+    controllability: medium
+    monitoring: [重症率, 器官功能, 医疗容量, 不良事件, 公平可及]
+    review_triggers: [指南更新, 证据冲突, 容量压力, 新安全信号]
+    rollback: [恢复标准临床路径, 停止非标准干预, 启动病例复审]
+    approval_required: true
+    bio_related: true
+    evidence_ids: [kb:human_bio:v1#supportive]

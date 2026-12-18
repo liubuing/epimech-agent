@@ -284,7 +284,7 @@ The LANL Dante repository contains a reduced demonstration `dat.Rdata` for 9 sta
 
 ## 7. Validation
 
-- `python -m pytest`: **98 passed** (after benchmark and MCP additions).
+- `python -m pytest`: **100 passed** (after benchmark, domain-tool, approval, and MCP additions).
 - Leakage tests: future truth mutation does not change history; embargo boundaries verified.
 - Scoring tests: hand-calculated WIS, 23-quantile WIS, relative WIS, coverage, paired block bootstrap.
 - Adapter tests: NPZ shapes, metadata, HHS static features, population, baseline values do not affect inputs/targets.

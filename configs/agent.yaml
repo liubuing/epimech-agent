@@ -5,6 +5,7 @@ agent:
   permissions:
     - data:sync
     - evidence:read
+    - evidence:write
     - model:infer
     - model:evaluate
 

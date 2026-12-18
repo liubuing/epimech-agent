@@ -33,7 +33,7 @@ def create_mcp_server(
         return {
             "status": "ok",
             "agent": "EpiMech-Agent",
-            "version": "0.2.0",
+            "version": "0.3.0",
             "tool_count": len(agent.list_tools()),
             "permissions": sorted(agent.permissions),
             "device": str(agent.device),
@@ -82,6 +82,34 @@ def create_mcp_server(
     @server.tool(name="epimech_forecast", description="Run the selected spatiotemporal epidemic forecast model.")
     def epimech_forecast(data_path: str | None = None, sample_index: int = 0) -> dict[str, Any]:
         return agent.call_tool("epi.forecast", {"data_path": data_path, "sample_index": sample_index})
+
+    @server.tool(name="epimech_data_sync", description="Synchronize a whitelisted data source with provenance.")
+    def epimech_data_sync(source: str = "local", data_path: str | None = None, since: str | None = None, overlap_days: int = 7) -> dict[str, Any]:
+        return agent.call_tool("data.incremental_sync", {"source": source, "data_path": data_path, "since": since, "overlap_days": overlap_days})
+
+    @server.tool(name="epimech_evidence_ingest", description="Add a structured evidence record with source, version, and hash.")
+    def epimech_evidence_ingest(evidence_id: str, source_locator: str, source_type: str = "document", quote: str = "", confidence: float = 0.5) -> dict[str, Any]:
+        return agent.call_tool("evidence.ingest", {"evidence_id": evidence_id, "source_locator": source_locator, "source_type": source_type, "quote": quote, "confidence": confidence})
+
+    @server.tool(name="epimech_human_countermeasures", description="Return high-level human vaccine, antibody, and antiviral evidence cards.")
+    def epimech_human_countermeasures(pathogen_group: str = "respiratory_virus", category: str = "all") -> dict[str, Any]:
+        return agent.call_tool("bio.human_countermeasures", {"pathogen_group": pathogen_group, "category": category})
+
+    @server.tool(name="epimech_natural_enemies", description="Return high-level natural-enemy and microbial biocontrol cards.")
+    def epimech_natural_enemies(target_group: str = "insect", crop: str = "general") -> dict[str, Any]:
+        return agent.call_tool("bio.natural_enemies", {"target_group": target_group, "crop": crop})
+
+    @server.tool(name="epimech_approval_create", description="Create a human approval request without executing an action.")
+    def epimech_approval_create(title: str, domain: str = "human", risk_level: str = "high", payload: dict[str, Any] | None = None) -> dict[str, Any]:
+        return agent.call_tool("governance.approval_create", {"title": title, "domain": domain, "risk_level": risk_level, "payload": payload or {}})
+
+    @server.tool(name="epimech_approval_list", description="List governance approval requests.")
+    def epimech_approval_list(status: str | None = None, domain: str | None = None) -> dict[str, Any]:
+        return agent.call_tool("governance.approval_list", {"status": status, "domain": domain})
+
+    @server.tool(name="epimech_approval_decide", description="Record a human approval or rejection for a required role.")
+    def epimech_approval_decide(request_id: str, role: str, reviewer: str, decision: str, comment: str = "") -> dict[str, Any]:
+        return agent.call_tool("governance.approval_decide", {"request_id": request_id, "role": role, "reviewer": reviewer, "decision": decision, "comment": comment})
 
     return server
 

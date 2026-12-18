@@ -342,6 +342,108 @@ def handle_hybrid_benchmark(arguments: dict, context: AgentContext) -> ToolResul
     )
 
 
+def handle_evidence_ingest(arguments: dict, context: AgentContext) -> ToolResult:
+    if context.evidence_store is None:
+        return ToolResult(status=ToolStatus.ERROR, error="Evidence store is not available.")
+    record = EvidenceRecord(
+        evidence_id=arguments["evidence_id"],
+        source_type=arguments.get("source_type", "document"),
+        source_locator=arguments["source_locator"],
+        version=arguments.get("version"),
+        content_hash=arguments.get("content_hash"),
+        data_as_of=arguments.get("data_as_of"),
+        license=arguments.get("license"),
+        supports=arguments.get("supports", []),
+        contradicts=arguments.get("contradicts", []),
+        confidence=float(arguments.get("confidence", 0.5)),
+        quote=arguments.get("quote", ""),
+        metadata=arguments.get("metadata", {}),
+    )
+    stored = context.evidence_store.add(record)
+    return ToolResult(
+        status=ToolStatus.SUCCESS,
+        data=stored.to_dict() if hasattr(stored, "to_dict") else stored,
+        evidence_ids=[record.evidence_id],
+    )
+
+
+def handle_incremental_sync(arguments: dict, context: AgentContext) -> ToolResult:
+    parameters = dict(arguments.get("parameters", {}))
+    if arguments.get("since"):
+        parameters["since"] = arguments["since"]
+    if arguments.get("overlap_days") is not None:
+        parameters["overlap_days"] = int(arguments["overlap_days"])
+    return handle_data_sync(
+        {
+            "source": arguments.get("source", "owid"),
+            "data_path": arguments.get("data_path"),
+            "force": bool(arguments.get("force", False)),
+            "parameters": parameters,
+        },
+        context,
+    )
+
+
+def handle_approval_create(arguments: dict, context: AgentContext) -> ToolResult:
+    store = context.metadata.get("approval_store")
+    if store is None:
+        return ToolResult(status=ToolStatus.ERROR, error="Approval store is not available.")
+    request = store.create_request(
+        title=arguments["title"],
+        domain=arguments.get("domain", context.domain.value),
+        risk_level=arguments.get("risk_level", "high"),
+        required_roles=arguments.get("required_roles", ["domain_lead", "biosafety", "legal"]),
+        payload=arguments.get("payload", {}),
+        task_id=context.task_id,
+    )
+    return ToolResult(status=ToolStatus.SUCCESS, data=request, warnings=["Approval request created; no operational action was executed."])
+
+
+def handle_approval_list(arguments: dict, context: AgentContext) -> ToolResult:
+    store = context.metadata.get("approval_store")
+    if store is None:
+        return ToolResult(status=ToolStatus.ERROR, error="Approval store is not available.")
+    return ToolResult(status=ToolStatus.SUCCESS, data={"requests": store.list_requests(arguments.get("status"), arguments.get("domain"))})
+
+
+def handle_approval_decide(arguments: dict, context: AgentContext) -> ToolResult:
+    store = context.metadata.get("approval_store")
+    if store is None:
+        return ToolResult(status=ToolStatus.ERROR, error="Approval store is not available.")
+    request = store.decide(
+        request_id=arguments["request_id"],
+        role=arguments["role"],
+        reviewer=arguments["reviewer"],
+        decision=arguments["decision"],
+        comment=arguments.get("comment", ""),
+    )
+    return ToolResult(status=ToolStatus.SUCCESS, data=request, warnings=["Approval state updated; this does not execute the proposed action."])
+
+
+def handle_human_countermeasures(arguments: dict, context: AgentContext) -> ToolResult:
+    engine = context.metadata.get("human_bio_engine")
+    if engine is None:
+        return ToolResult(status=ToolStatus.ERROR, error="Human bio-countermeasure engine is not available.")
+    options = engine.options(arguments.get("pathogen_group", "respiratory_virus"), arguments.get("category", "all"))
+    return ToolResult(
+        status=ToolStatus.SUCCESS,
+        data={"options": [option.to_dict() for option in options]},
+        warnings=["High-level evidence cards only; no dosing, manufacturing, or administration protocol is provided."],
+    )
+
+
+def handle_natural_enemies(arguments: dict, context: AgentContext) -> ToolResult:
+    engine = context.metadata.get("natural_enemy_engine")
+    if engine is None:
+        return ToolResult(status=ToolStatus.ERROR, error="Natural-enemy engine is not available.")
+    options = engine.options(arguments.get("target_group", "insect"), arguments.get("crop", "general"))
+    return ToolResult(
+        status=ToolStatus.SUCCESS,
+        data={"options": [option.to_dict() for option in options]},
+        warnings=["High-level biocontrol cards only; no release, propagation, formulation, or application protocol is provided."],
+    )
+
+
 def build_default_tools() -> list[ToolSpec]:
     return [
         ToolSpec(
@@ -366,6 +468,30 @@ def build_default_tools() -> list[ToolSpec]:
             timeout_seconds=120,
             retries=1,
             tags=("data",),
+        ),
+        ToolSpec(
+            "data.incremental_sync",
+            "Synchronize new data using a cursor or overlap window and record provenance.",
+            {"type": "object", "properties": {"source": {"type": "string"}, "data_path": {"type": ["string", "null"]}, "since": {"type": ["string", "null"]}, "overlap_days": {"type": "integer", "minimum": 0}, "force": {"type": "boolean"}, "parameters": {"type": "object"}}, "additionalProperties": True},
+            {"type": "object"},
+            handle_incremental_sync,
+            risk_level=RiskLevel.MEDIUM,
+            side_effect=SideEffect.NETWORK,
+            required_permission="data:sync",
+            timeout_seconds=120,
+            retries=1,
+            tags=("data", "incremental"),
+        ),
+        ToolSpec(
+            "evidence.ingest",
+            "Add a structured, versioned evidence record with source and hash.",
+            {"type": "object", "properties": {"evidence_id": {"type": "string"}, "source_type": {"type": "string"}, "source_locator": {"type": "string"}, "version": {"type": ["string", "null"]}, "content_hash": {"type": ["string", "null"]}, "data_as_of": {"type": ["string", "null"]}, "license": {"type": ["string", "null"]}, "supports": {"type": "array", "items": {"type": "string"}}, "contradicts": {"type": "array", "items": {"type": "string"}}, "confidence": {"type": "number", "minimum": 0, "maximum": 1}, "quote": {"type": "string"}, "metadata": {"type": "object"}}, "required": ["evidence_id", "source_locator"]},
+            {"type": "object"},
+            handle_evidence_ingest,
+            risk_level=RiskLevel.MEDIUM,
+            side_effect=SideEffect.WRITE,
+            required_permission="evidence:write",
+            tags=("evidence", "write"),
         ),
         ToolSpec(
             "evidence.search",
@@ -471,6 +597,26 @@ def build_default_tools() -> list[ToolSpec]:
             tags=("governance", "bio"),
         ),
         ToolSpec(
+            "bio.human_countermeasures",
+            "Return high-level vaccine, antibody, antiviral, and supportive-care evidence cards.",
+            {"type": "object", "properties": {"pathogen_group": {"type": "string"}, "category": {"type": "string", "enum": ["all", "vaccine", "antibody", "antiviral", "supportive_care"]}}, "additionalProperties": False},
+            {"type": "object"},
+            handle_human_countermeasures,
+            risk_level=RiskLevel.MEDIUM,
+            side_effect=SideEffect.READ,
+            tags=("governance", "bio", "human"),
+        ),
+        ToolSpec(
+            "bio.natural_enemies",
+            "Return high-level predator, parasitoid, microbial, and ecological biocontrol cards.",
+            {"type": "object", "properties": {"target_group": {"type": "string"}, "crop": {"type": "string"}}, "additionalProperties": False},
+            {"type": "object"},
+            handle_natural_enemies,
+            risk_level=RiskLevel.MEDIUM,
+            side_effect=SideEffect.READ,
+            tags=("governance", "bio", "plant"),
+        ),
+        ToolSpec(
             "governance.compose",
             "Compose an auditable governance report from evidence and model outputs.",
             {"type": "object", "properties": {"text": {"type": "string"}, "domain": {"type": "string"}, "intent": {"type": "string"}}, "required": ["text"]},
@@ -479,6 +625,37 @@ def build_default_tools() -> list[ToolSpec]:
             risk_level=RiskLevel.MEDIUM,
             side_effect=SideEffect.READ,
             tags=("governance",),
+        ),
+        ToolSpec(
+            "governance.approval_create",
+            "Create a human approval request without executing the proposed action.",
+            {"type": "object", "properties": {"title": {"type": "string"}, "domain": {"type": "string"}, "risk_level": {"type": "string", "enum": ["low", "medium", "high", "critical"]}, "required_roles": {"type": "array", "items": {"type": "string"}}, "payload": {"type": "object"}}, "required": ["title"]},
+            {"type": "object"},
+            handle_approval_create,
+            risk_level=RiskLevel.MEDIUM,
+            side_effect=SideEffect.WRITE,
+            tags=("governance", "approval"),
+        ),
+        ToolSpec(
+            "governance.approval_list",
+            "List governance approval requests and their current status.",
+            {"type": "object", "properties": {"status": {"type": ["string", "null"]}, "domain": {"type": ["string", "null"]}}, "additionalProperties": False},
+            {"type": "object"},
+            handle_approval_list,
+            risk_level=RiskLevel.LOW,
+            side_effect=SideEffect.READ,
+            tags=("governance", "approval"),
+        ),
+        ToolSpec(
+            "governance.approval_decide",
+            "Record a human approval or rejection for a required role.",
+            {"type": "object", "properties": {"request_id": {"type": "string"}, "role": {"type": "string"}, "reviewer": {"type": "string"}, "decision": {"type": "string", "enum": ["approve", "reject"]}, "comment": {"type": "string"}}, "required": ["request_id", "role", "reviewer", "decision"]},
+            {"type": "object"},
+            handle_approval_decide,
+            risk_level=RiskLevel.HIGH,
+            side_effect=SideEffect.APPROVAL,
+            required_permission="approve:governance",
+            tags=("governance", "approval", "high_risk"),
         ),
         ToolSpec(
             "risk.assess",

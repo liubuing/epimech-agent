@@ -1,0 +1,111 @@
+schema_version: "1.0"
+description: "天敌、寄生性天敌、微生物制剂与生态调控高层证据卡；不包含释放、扩繁、制剂或施用方案。"
+options:
+  - option_id: bio.predator_ladybird
+    title: 捕食性天敌保护与利用评估
+    category: natural_enemy
+    domains: [plant, general]
+    pest_groups: [insect, general]
+    crops: [general]
+    mechanism: 利用捕食性天敌调控蚜虫、粉虱、蓟马等害虫，需结合栖息地与IPM兼容性。"
+    applicability: [靶标害虫已鉴定, 天敌本地种或允许引入种明确, 作物与生境适合定殖]
+    contraindications: [需评估非靶标捕食与生态竞争, 不能忽略农药兼容性, 不能保证定殖效果]
+    host_range: [目标害虫及近缘种, 需核实本地天敌身份]
+    non_target_risk: [可能影响本地非靶标节肢动物, 需评估竞争与食物网效应]
+    environmental_persistence: [取决于定殖、气候、栖息地与农药暴露]
+    resistance_risk: [天敌本身不适用常规抗性概念, 但害虫可能产生行为或生态逃逸]
+    ipm_compatible: conditional
+    regulatory_requirements: [核对引入、释放、运输和转移许可]
+    quarantine_requirements: [防止外来种污染与病原伴随, 完成检疫审查]
+    field_trial_requirements: [设置对照、监测非靶标与定殖, 预设停止规则]
+    evidence_level: local_trials_required
+    cost: medium
+    feasibility: medium
+    controllability: medium
+    monitoring: [靶标害虫密度, 天敌定殖, 非靶标影响, 作物损害, 农药兼容性]
+    review_triggers: [非靶标事件, 定殖失败, 害虫抗性行为, 法规变化]
+    rollback: [停止释放或转移, 恢复IPM, 启动生态监测]
+    approval_required: true
+    bio_related: true
+    evidence_ids: [kb:natural_enemies:v1#ladybird]
+  - option_id: bio.parasitoid
+    title: 寄生性天敌保护与利用评估
+    category: parasitoid
+    domains: [plant, general]
+    pest_groups: [insect, general]
+    crops: [general]
+    mechanism: 利用寄生蜂等天敌寄生害虫卵、幼虫或蛹，需明确宿主范围与释放条件。"
+    applicability: [靶标害虫与天敌宿主匹配, 本地种或允许引入种明确, 作物花期与气候适配]
+    contraindications: [宿主范围不清时禁止推进, 需评估非靶标寄生与竞争, 不能替代监测]
+    host_range: [需实验核实靶标与非靶标宿主范围]
+    non_target_risk: [可能寄生非靶标近缘种, 需评估本地多样性影响]
+    environmental_persistence: [取决于定殖、重寄生、气候与景观结构]
+    resistance_risk: [害虫可能产生寄生逃逸行为, 需持续监测]
+    ipm_compatible: conditional
+    regulatory_requirements: [核对天敌引入、释放和运输许可]
+    quarantine_requirements: [检查伴随生物与病原污染, 完成生物安全审查]
+    field_trial_requirements: [受控试验、对照、非靶标监测和回退方案]
+    evidence_level: local_trials_required
+    cost: medium
+    feasibility: medium
+    controllability: medium
+    monitoring: [寄生率, 靶标害虫密度, 非靶标寄生, 定殖, 作物损害]
+    review_triggers: [非靶标寄生, 宿主范围新证据, 定殖异常, 法规变化]
+    rollback: [停止释放, 加强监测, 启动生态与法规复审]
+    approval_required: true
+    bio_related: true
+    evidence_ids: [kb:natural_enemies:v1#parasitoid]
+  - option_id: bio.microbial_agent
+    title: 微生物生防制剂评估
+    category: microbial_agent
+    domains: [plant, general]
+    pest_groups: [insect, plant_pathogen, general]
+    crops: [general]
+    mechanism: 利用具有登记或研究证据的微生物制剂抑制靶标有害生物，需核验菌株身份、质量与安全。"
+    applicability: [菌株身份与质量明确, 本地登记或试验路径清晰, 靶标对环境条件敏感且可监测]
+    contraindications: [不得提供培养、扩繁或配方操作, 需评估非靶标、持留、抗性与人群/生态暴露]
+    host_range: [菌株特异性与靶标范围需核实]
+    non_target_risk: [需评估非靶标生物、土壤与水体外溢影响]
+    environmental_persistence: [取决于菌株、紫外线、湿度、温度与基质]
+    resistance_risk: [需监测靶标抗性与作用机制单一化]
+    ipm_compatible: conditional
+    regulatory_requirements: [核对菌株登记、进口、使用与标签要求]
+    quarantine_requirements: [完成微生物身份、纯度和伴随污染审查]
+    field_trial_requirements: [受控药效与生态试验、对照、停止规则]
+    evidence_level: regulatory_and_trials_required
+    cost: medium
+    feasibility: medium
+    controllability: medium
+    monitoring: [靶标密度, 防效, 非靶标, 持留, 抗性, 作物安全]
+    review_triggers: [非靶标事件, 防效下降, 抗性信号, 标签或法规变化]
+    rollback: [停止使用, 隔离疑似批次, 启动安全与监管复盘]
+    approval_required: true
+    bio_related: true
+    evidence_ids: [kb:natural_enemies:v1#microbial]
+  - option_id: bio.ecological_control
+    title: 生态调控与生境管理
+    category: ecological_control
+    domains: [plant, general]
+    pest_groups: [insect, general]
+    crops: [general]
+    mechanism: 通过生境多样化、天敌资源、轮作、卫生与农艺措施降低有害生物发生。"
+    applicability: [明确害虫生态位与景观背景, 具备农艺可行性, 能与监测和IPM协同]
+    contraindications: [需评估对产量、水资源和非靶标的影响, 不能替代紧急防治, 需本地验证]
+    host_range: [通常针对生态系统而非单一虫种, 仍需评估非靶标]
+    non_target_risk: [生境改变可能影响传粉者与本地群落, 需监测]
+    environmental_persistence: [取决于景观连续性、管理强度和维持措施]
+    resistance_risk: [可降低单一作用机制选择压力, 但需综合监测]
+    ipm_compatible: yes_with_monitoring
+    regulatory_requirements: [核对土地、水、保护地和农药配套规定]
+    quarantine_requirements: [涉及材料转移时核对检疫与入侵种风险]
+    field_trial_requirements: [设置对照、监测产量与非靶标、评估可扩展性]
+    evidence_level: local_trials_required
+    cost: low_medium
+    feasibility: medium_high
+    controllability: medium
+    monitoring: [害虫密度, 天敌资源, 传粉者, 产量, 水肥与生态影响]
+    review_triggers: [非靶标下降, 产量影响, 害虫再次暴发, 水资源限制]
+    rollback: [恢复农艺管理, 调整生境措施, 启动生态复审]
+    approval_required: true
+    bio_related: true
+    evidence_ids: [kb:natural_enemies:v1#ecological]

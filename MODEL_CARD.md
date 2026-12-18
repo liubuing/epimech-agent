@@ -4,7 +4,7 @@
 
 - **系统名称**：EpiMech-Agent（多领域公共卫生智能体）
 - **核心模型**：EpiMech-FM（Mechanism-constrained Epidemic Foundation Model）
-- **版本**：Agent 0.2.0 / 模型 0.1.0
+- **版本**：Agent 0.3.0 / 模型 0.1.0
 - **类型**：本地优先、可审计、可审批的公共卫生决策支持智能体
 - **领域**：人类传染病、动物疫病、植物病虫害与媒介生物
 - **开发语言**：Python / PyTorch / FastAPI / SQLite
@@ -146,9 +146,9 @@ EpiMech-Agent 通过白名单工具调用模型、数据连接器、证据库和
 
 ## Agent 验证
 
-- `python -m pytest`：98 passed；
-- Agent 注册 13 个自有工具，MCP Server 暴露工具发现、直接调用和受治理任务执行；
-- MCP stdio 联调通过：工具发现、状态查询和 Delphi 2024 高风险覆盖优先模式调用成功；
+- `python -m pytest`：100 passed；
+- Agent 注册 20 个自有工具，MCP Server 暴露 15 个工具，包括增量同步、证据写入、人类生物对策、植物天敌/生防和治理审批；
+- MCP stdio 联调通过：工具发现、状态查询、Delphi 2024 高风险覆盖优先模式、人类对策查询和审批创建成功；
 - 人类传染病治理任务：8 个方案卡、8 个证据 ID、8 项审批要求；
 - 植物害虫生物防治任务：6 个生物治理方案卡；
 - 危险请求：被安全闸拒绝；
