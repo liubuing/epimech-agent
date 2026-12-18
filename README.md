@@ -51,6 +51,7 @@ python scripts/sync_agent_data.py \
 - Regime KNN：用水平、趋势、季节和人口寻找相似状态；FluSight WIS 55.10、Delphi WIS 158.20，均差于现有 hybrid，已作为负结果记录；
 - Hybrid 蒸馏：学生模型学习 hybrid 软分位数并加入区间宽度损失；FluSight 学生 WIS 28.71（hybrid 27.32）但 90% 覆盖仅 41.4%；Delphi 学生 WIS 70.95（hybrid 82.36）但 90% 覆盖仅 38.0%；蒸馏改善 WIS，但仍未解决覆盖可靠性；
 - Coverage-aware 蒸馏：加入 90%/95% 覆盖惩罚后，FluSight 学生 WIS 34.84、90%/95% 覆盖 93.8%/99.8%，可靠性明显改善；Delphi 同样设置过强，WIS 134.95，默认仍使用显式 hybrid；
+- 自适应覆盖权重：根据 teacher validation WIS 和覆盖缺口自动缩放惩罚；FluSight 权重 126.87、学生 WIS 29.54、90%/95% 覆盖 84.3%/98.1%；Delphi 权重 32.73、WIS 78.33 但覆盖仍不足，默认仍使用显式 hybrid；
 - OWID 补充运行：MAE 17.44，持续性基线 17.58，WAPE 99.4%，仍是弱压力测试。
 
 复现命令：
@@ -239,7 +240,7 @@ artifacts/               模型、指标、预测、Agent 任务与报告
 python -m pytest
 ```
 
-当前结果：**94 passed**。覆盖模型、API、连接器、证据、记忆、工具权限、任务规划、治理安全闸、FluSight/Delphi 适配、WIS 评分、锚点解码、集成权重、hybrid 残差分位数、Regime KNN、蒸馏损失和时间泄漏测试。
+当前结果：**95 passed**。覆盖模型、API、连接器、证据、记忆、工具权限、任务规划、治理安全闸、FluSight/Delphi 适配、WIS 评分、锚点解码、集成权重、hybrid 残差分位数、Regime KNN、蒸馏损失、自适应覆盖权重和时间泄漏测试。
 
 ---
 

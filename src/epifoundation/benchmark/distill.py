@@ -108,6 +108,17 @@ def build_soft_targets(
     return scale_intervals(blended, float(configuration["interval_scale"]))
 
 
+def resolve_coverage_weight(teacher_metrics: dict[str, float], requested: float | str) -> float:
+    if not isinstance(requested, str):
+        return float(requested)
+    if requested != "auto":
+        raise ValueError("coverage_weight must be a number or 'auto'.")
+    teacher_under = max(0.0, 0.9 - teacher_metrics["coverage_90"]) + max(0.0, 0.95 - teacher_metrics["coverage_95"])
+    base_weight = teacher_metrics["wis"] / max(teacher_under, 0.1)
+    scale = 1.0 if teacher_metrics["coverage_90"] < 0.1 else 0.25
+    return float(np.clip(base_weight * scale, 10.0, 500.0))
+
+
 def train_student(
     arrays: dict[str, np.ndarray],
     checkpoint_path: str | Path,
@@ -116,7 +127,7 @@ def train_student(
     epochs: int = 30,
     learning_rate: float = 1e-3,
     patience: int = 6,
-    coverage_weight: float = 200.0,
+    coverage_weight: float | str = "auto",
     width_loss_weight: float = 0.5,
     student_residual_scale: float = 5.0,
 ) -> tuple[EpiMechFoundation, Normalizer, dict[str, Any]]:
@@ -156,6 +167,14 @@ def train_student(
     history: list[dict[str, float]] = []
     population_scale = arrays["population"][None, None, :] / 100000.0
     validation_actual = arrays["target_counts"][validation_indices]
+    teacher_validation_rate, _ = _predict_quantiles(teacher, validation_loader, normalizer, device)
+    teacher_validation_metrics = _score(teacher_validation_rate * population_scale[..., None], validation_actual)
+    resolved_coverage_weight = resolve_coverage_weight(teacher_validation_metrics, coverage_weight)
+    print(
+        f"[distill] coverage_weight={resolved_coverage_weight:.3f} "
+        f"(teacher_val_wis={teacher_validation_metrics['wis']:.3f}, "
+        f"teacher_cov90={teacher_validation_metrics['coverage_90']:.3f})"
+    )
 
     for epoch in range(int(epochs)):
         student.train()
@@ -181,7 +200,7 @@ def train_student(
         validation_metrics = _score(validation_counts, validation_actual)
         under_90 = max(0.0, 0.9 - validation_metrics["coverage_90"])
         under_95 = max(0.0, 0.95 - validation_metrics["coverage_95"])
-        objective = validation_metrics["wis"] + float(coverage_weight) * (under_90 + under_95)
+        objective = validation_metrics["wis"] + resolved_coverage_weight * (under_90 + under_95)
         history.append(
             {
                 "epoch": epoch + 1,
@@ -215,7 +234,7 @@ def train_student(
         "history": history,
         "best_epoch": best_epoch,
         "best_validation_objective": best_objective,
-        "coverage_weight": float(coverage_weight),
+        "coverage_weight": resolved_coverage_weight,
         "width_loss_weight": float(width_loss_weight),
         "student_residual_scale": float(student_residual_scale),
     }
@@ -228,7 +247,7 @@ def run_distillation(
     output_dir: str | Path,
     device_value: str = "auto",
     epochs: int = 30,
-    coverage_weight: float = 200.0,
+    coverage_weight: float | str = "auto",
     width_loss_weight: float = 0.5,
     student_residual_scale: float = 5.0,
 ) -> dict[str, Any]:
@@ -350,7 +369,7 @@ def main() -> None:
     parser.add_argument("--output-dir", required=True)
     parser.add_argument("--device", default="auto")
     parser.add_argument("--epochs", type=int, default=30)
-    parser.add_argument("--coverage-weight", type=float, default=200.0)
+    parser.add_argument("--coverage-weight", default="auto")
     parser.add_argument("--width-loss-weight", type=float, default=0.5)
     parser.add_argument("--student-residual-scale", type=float, default=5.0)
     args = parser.parse_args()

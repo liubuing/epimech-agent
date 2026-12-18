@@ -199,6 +199,19 @@ Coverage-aware distillation materially improves FluSight interval reliability at
 
 Artifacts: `artifacts/flusight_distill_coverage500/` and `artifacts/delphi_distill_coverage50/`.
 
+### Adaptive coverage weight
+
+An `auto` mode was added. It computes the coverage penalty from teacher validation WIS and under-coverage, then scales it down when teacher coverage is already moderate. This avoids manually choosing a different constant for every dataset.
+
+| Dataset | Auto weight | Student WIS | MAE | Coverage 90% | Coverage 95% |
+|---|---:|---:|---:|---:|---:|
+| FluSight | 126.87 | 29.54 | 24.23 | 0.843 | 0.981 |
+| Delphi | 32.73 | 78.33 | 77.49 | 0.479 | 0.563 |
+
+The auto rule gives a useful WIS/coverage balance on FluSight, but Delphi still prefers low WIS over nominal coverage. The explicit hybrid remains the default for Delphi; auto coverage-aware distillation is an optional FluSight branch.
+
+Artifacts: `artifacts/flusight_distill_auto/` and `artifacts/delphi_distill_auto/`.
+
 ## 9. OWID cross-dataset supplementary run
 
 Public compact OWID data were converted to weekly cases per 10,000 for 12 countries, with 52 weeks history and 8 weeks horizon, and trained with time-order split after fixing backward interpolation and future-control leakage.
@@ -232,7 +245,7 @@ The LANL Dante repository contains a reduced demonstration `dat.Rdata` for 9 sta
 
 ## 7. Validation
 
-- `python -m pytest`: **94 passed** (after benchmark additions).
+- `python -m pytest`: **95 passed** (after benchmark additions).
 - Leakage tests: future truth mutation does not change history; embargo boundaries verified.
 - Scoring tests: hand-calculated WIS, 23-quantile WIS, relative WIS, coverage, paired block bootstrap.
 - Adapter tests: NPZ shapes, metadata, HHS static features, population, baseline values do not affect inputs/targets.
@@ -256,6 +269,8 @@ The LANL Dante repository contains a reduced demonstration `dat.Rdata` for 9 sta
 - `artifacts/delphi_distill/metrics.json`
 - `artifacts/flusight_distill_coverage500/metrics.json`
 - `artifacts/delphi_distill_coverage50/metrics.json`
+- `artifacts/flusight_distill_auto/metrics.json`
+- `artifacts/delphi_distill_auto/metrics.json`
 - `artifacts/amm_audit.json`
 - `artifacts/dante_audit.json`
 - `artifacts/owid_full_run/metrics/metrics.json`

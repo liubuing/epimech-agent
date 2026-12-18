@@ -65,6 +65,10 @@ artifacts/agent/*_stdout.txt
 !artifacts/flusight_distill_coverage500/benchmark_report.md
 !artifacts/delphi_distill_coverage50/metrics.json
 !artifacts/delphi_distill_coverage50/benchmark_report.md
+!artifacts/flusight_distill_auto/metrics.json
+!artifacts/flusight_distill_auto/benchmark_report.md
+!artifacts/delphi_distill_auto/metrics.json
+!artifacts/delphi_distill_auto/benchmark_report.md
 !artifacts/owid_full_run/metrics/metrics.json
 !artifacts/metrics/*.json
 !artifacts/metrics/run_metadata.json
