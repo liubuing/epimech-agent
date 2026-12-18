@@ -1,0 +1,41 @@
+seed: 42
+device: auto
+batch_size: 32
+epochs: 30
+pretrain_epochs: 8
+learning_rate: 0.001
+weight_decay: 0.0001
+grad_clip: 1.0
+early_stopping_patience: 6
+num_workers: 0
+mask_ratio: 0.2
+
+data:
+  # Produced by the FluSight adapter workstream.
+  path: artifacts/flusight_data.npz
+  doi: 10.5281/zenodo.12686773
+  license: cc-by-4.0
+  target_unit: weekly_hospitalizations_per_100000
+
+synthetic:
+  n_samples: 256
+  seed: 42
+
+model:
+  d_model: 64
+  n_heads: 4
+  n_layers: 2
+  patch_len: 4
+  dropout: 0.1
+  residual_scale: 0.35
+  # The benchmark fixes input_dim=5, static_dim=14, n_controls=1,
+  # horizon=4, and the official 23 FluSight quantiles.
+
+calibration:
+  median_coverage: 0.9
+
+baseline:
+  dir: data/raw/flusight/extracted/cdcepi-Flusight-forecast-data-c42804d/data-forecasts/Flusight-baseline
+
+output:
+  dir: artifacts/flusight_benchmark

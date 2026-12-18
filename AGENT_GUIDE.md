@@ -257,4 +257,4 @@ agent = EpiMechAgent(permissions=["approve:intervention"])
 python -m pytest
 ```
 
-当前结果：**66 passed**。覆盖模型、API、连接器、证据、记忆、工具权限、任务规划、治理安全闸和 Agent API 端到端任务。
+当前结果：**85 passed**。覆盖模型、API、连接器、证据、记忆、工具权限、任务规划、治理安全闸、FluSight 适配、WIS 评分和时间泄漏测试。

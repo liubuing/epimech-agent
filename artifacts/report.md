@@ -58,8 +58,8 @@
 
 ## 5. 验证
 
-- `python -m pytest`：**66 passed**；
-- 覆盖：合成数据形状/有限性、模型前向、分位数有序、机制干预单调、checkpoint 往返、API 预测/反事实/归因/优化；
+- `python -m pytest`：**85 passed**；
+- 覆盖：模型、API、连接器、证据、记忆、治理安全闸、FluSight 适配、WIS 评分和时间泄漏测试；
 - Agent 详细报告见 [agent/report.md](agent/report.md)。
 - 本地服务：
   - `GET /health` 返回 `ok`；
@@ -72,3 +72,17 @@
 - 植物病虫害真实传播数据不足；
 - 尚未完成真实数据外部验证、消融和因果敏感性分析；
 - 合成数据结果不能外推为临床或农业效果。
+
+## 7. 公开数据真实考核
+
+FluSight 2021–22/2022–23 论文固定版本（Zenodo DOI `10.5281/zenodo.12686773`，CC BY 4.0）已完成合成预训练、真实微调、验证早停、独立校准和时间外测试：
+
+- EpiMech-FM：WIS 34.13，MAE 30.35，50/90/95% 覆盖 0.279/0.969/0.992；
+- 无预训练消融：WIS 36.09，MAE 32.75；
+- 官方 FluSight baseline：WIS 31.35，MAE 7.38；
+- 简单 persistence：WIS 8.73，MAE 8.73；
+- 配对 relative WIS：1.089，当前模型尚未超过强基线。
+
+详细协议、指标和负结果见 [../BENCHMARK.md](../BENCHMARK.md)。
+
+OWID 跨数据集补充运行：MAE 17.44，持续性 17.58，WAPE 99.4%，仍是弱压力测试。

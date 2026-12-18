@@ -1,0 +1,70 @@
+{
+  "source": "NSSAC/AMMFluForecasting",
+  "license": "MIT",
+  "note": "Persistence baseline only; original Google AMM mobility is not public.",
+  "seasons": [
+    {
+      "file": "nj_flupositive_2015-2016.csv",
+      "rows": 32,
+      "regions": 21,
+      "year_week_start": [
+        2015,
+        40
+      ],
+      "year_week_end": [
+        2016,
+        19
+      ],
+      "negative_values": 5,
+      "missing_values": 0,
+      "persistence_mae_by_horizon": {
+        "1": 5.605442176870748,
+        "2": 8.258503401360544,
+        "3": 10.73469387755102,
+        "4": 13.070294784580499
+      }
+    },
+    {
+      "file": "nj_flupositive_2016-2017.csv",
+      "rows": 33,
+      "regions": 21,
+      "year_week_start": [
+        2016,
+        40
+      ],
+      "year_week_end": [
+        2017,
+        20
+      ],
+      "negative_values": 3,
+      "missing_values": 0,
+      "persistence_mae_by_horizon": {
+        "1": 9.98917748917749,
+        "2": 14.145021645021645,
+        "3": 18.528138528138527,
+        "4": 22.833333333333332
+      }
+    },
+    {
+      "file": "nj_flupositive_2017-2018.csv",
+      "rows": 33,
+      "regions": 21,
+      "year_week_start": [
+        2017,
+        40
+      ],
+      "year_week_end": [
+        2018,
+        20
+      ],
+      "negative_values": 3,
+      "missing_values": 0,
+      "persistence_mae_by_horizon": {
+        "1": 19.23160173160173,
+        "2": 33.53463203463203,
+        "3": 46.17748917748918,
+        "4": 57.58441558441559
+      }
+    }
+  ]
+}

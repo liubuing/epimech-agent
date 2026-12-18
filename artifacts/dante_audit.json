@@ -1,0 +1,18 @@
+{
+  "source": "lanl/Dante",
+  "license": "BSD-3-Clause",
+  "paper_doi": "10.1038/s41467-021-23234-5",
+  "demo_data": {
+    "file": "dat.Rdata",
+    "sha256": "c37556de629dbbcea6fa85cf43bee2344e28210ce59a9f84d6259e7962912f56",
+    "seasons": [2013, 2014, 2015],
+    "states": 9,
+    "note": "Reduced demonstration dataset; not sufficient for the full paper benchmark."
+  },
+  "model_sha256": "b51d9c64b02438a8f9df96e9e272f0b71072d4a2428a97af4df5f76ff0eac007",
+  "runner_sha256": "aa11466e74813be363db6afee09098d130e41fa3ff416542141ac11611292258",
+  "execution_status": "not_run",
+  "reason": "R, rjags, and JAGS are not installed in the current environment.",
+  "full_ilinet_status": "not_downloaded",
+  "full_ilinet_reason": "The paper uses CDC FluView Interactive exports; no fixed stable raw CSV endpoint was verified."
+}

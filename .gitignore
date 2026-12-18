@@ -40,6 +40,11 @@ artifacts/agent/*_stdout.txt
 !artifacts/agent/demo_human.json
 !artifacts/agent/demo_plant.json
 !artifacts/agent/demo_rejected.json
+!artifacts/amm_audit.json
+!artifacts/dante_audit.json
+!artifacts/flusight_benchmark/metrics.json
+!artifacts/flusight_benchmark/benchmark_report.md
+!artifacts/owid_full_run/metrics/metrics.json
 !artifacts/metrics/*.json
 !artifacts/metrics/run_metadata.json
 

@@ -1,0 +1,131 @@
+# Public Benchmark and Real-Data Evaluation
+
+This document records the reproducible public-data training and time-forward evaluation implemented for EpiMech-FM. It separates simulation pretraining from real-world FluSight scoring and reports negative results honestly.
+
+## 1. Benchmark sources
+
+| Source | Use | Version / license | SHA-256 (downloaded archive) |
+|---|---|---|---|
+| FluSight 2021–22 / 2022–23 manuscript archive | Primary real benchmark | Zenodo DOI `10.5281/zenodo.12686773`, CC BY 4.0 | `f0e401c9b477a8bbfca7c75c71458c5b32c90844e55afdcc2818469cbfade1c3` |
+| NSSAC/AMMFluForecasting | Supplementary mechanism-data audit | MIT, Zenodo DOI `10.5281/zenodo.4313087` | `11f7d08a537d59a14b96893e64b474efde038c0f842598d226429c92bbd425a4` |
+| LANL Dante demo repository | Supplementary format audit | BSD-3-Clause, paper DOI `10.1038/s41467-021-23234-5` | `698ad00f650b1b57615fb9c3b9ed5ffffc88ca71a03825e9263904fc72cd95e7` |
+| OWID COVID compact CSV | Cross-dataset stress test | OWID CC BY 4.0 metadata; upstream terms vary | `5199c1a32f9fd4d0969038c7a95ab184c69367c4aa9946374989de66b8190592` |
+
+Raw downloads, extracted archives and model weights are gitignored and are not committed.
+
+## 2. FluSight protocol
+
+FluSight target: weekly laboratory-confirmed influenza hospitalizations for 53 state/DC/PR/VI locations (US aggregate excluded from state-level modeling).
+
+- History: 52 weeks.
+- Horizon: 1–4 weeks.
+- Quantiles: 23 official levels from 0.01 to 0.99.
+- Reporting delay: 7 days; only truth at or before the origin minus 7 days is used for history.
+- Missing history: forward-fill only, with missing mask; no backward interpolation.
+- Normalization: fitted on `train` only and reused unchanged.
+- Splits:
+  - train: 2022-01-10 to 2022-06-20 (24 windows)
+  - validation: 2022-10-17 to 2023-01-02 (12 windows)
+  - calibration: 2023-01-09 to 2023-02-06 (5 windows)
+  - test: 2023-02-13 to 2023-05-15 (14 windows)
+- Embargo: 4 weeks between train/validation/calibration/test target windows.
+- Calibration: split-conformal median bias shift and per-horizon/quantile-pair CQR corrections fitted on `calibration` only.
+- Test set is frozen and scored once.
+
+## 3. Run commands
+
+```bash
+python scripts/download_benchmark_data.py --source all
+python scripts/prepare_flusight_data.py --output artifacts/flusight_data.npz
+python scripts/run_flusight_benchmark.py \
+  --config configs/flusight_benchmark.yaml \
+  --data artifacts/flusight_data.npz \
+  --output-dir artifacts/flusight_benchmark \
+  --device cuda
+```
+
+## 4. FluSight test results
+
+Scored on 2,968 common test origin/location/horizon cells. WIS and MAE are in weekly hospitalization counts.
+
+| Model | WIS | Relative WIS vs official | Coverage 50% | Coverage 90% | Coverage 95% | MAE |
+|---|---:|---:|---:|---:|---:|---:|
+| EpiMech-FM (synthetic pretrain + real fine-tune) | 34.13 | 1.089 | 0.279 | 0.969 | 0.992 | 30.35 |
+| EpiMech-FM without pretraining | 36.09 | 1.057 | 0.258 | 0.946 | 0.993 | 32.75 |
+| Persistence (degenerate) | 8.73 | n/a | — | — | — | 8.73 |
+| Seasonal naive (degenerate) | 37.68 | n/a | — | — | — | 37.68 |
+| Official FluSight baseline | 31.35 | 1.000 | 0.890 | 0.999 | 1.000 | 7.38 |
+
+Interpretation:
+
+- **EpiMech-FM does not beat the strong official FluSight baseline or simple persistence on this real test split.**
+- Synthetic pretraining improves the model relative to the identical no-pretrain ablation (WIS 36.09 → 34.13), but not enough to exceed the baseline.
+- The 50% intervals under-cover (0.279), while 90% and 95% intervals over-cover. The mechanism-neural residual architecture and calibration need further work.
+- The negative result is expected to be useful: it shows that synthetic SEIR/SEI training does not automatically transfer to a short, season-specific hospitalization series with strong persistence and a published baseline.
+
+## 4.1 Horizon breakdown (WIS)
+
+| Horizon | EpiMech-FM | No pretrain | Official baseline |
+|---|---:|---:|---:|
+| 1 week | 50.92 | 52.99 | see metrics JSON |
+| 2 weeks | 35.91 | 37.27 | see metrics JSON |
+| 3 weeks | 26.74 | 29.32 | see metrics JSON |
+| 4 weeks | 22.97 | 24.77 | see metrics JSON |
+
+The horizon pattern is unusual and should be investigated: the model improves at longer horizons on this test period, likely because it follows a declining epidemic trajectory rather than capturing short-term persistence.
+
+## 5. OWID cross-dataset supplementary run
+
+Public compact OWID data were converted to weekly cases per 10,000 for 12 countries, with 52 weeks history and 8 weeks horizon, and trained with time-order split after fixing backward interpolation and future-control leakage.
+
+| Metric | EpiMech-FM | Persistence |
+|---|---:|---:|
+| MAE | 17.44 | 17.58 |
+| RMSE | 23.06 | 27.55 |
+| WAPE | 0.994 | 1.002 |
+| 90% coverage | 0.984 | — |
+
+This run is a weak stress test: the model only marginally improves over persistence and has a very wide interval. It is not a substitute for a full multi-country, multi-season COVID benchmark.
+
+## 6. Supplementary audits
+
+### AMM-Flu / PatchSim data
+
+New Jersey laboratory-positive surveillance files were audited (21 counties, 32–33 epi weeks per season). Persistence MAE by horizon:
+
+| Season | 1 week | 2 weeks | 3 weeks | 4 weeks |
+|---|---:|---:|---:|---:|
+| 2015–16 | 5.61 | 8.26 | 10.73 | 13.07 |
+| 2016–17 | 9.99 | 14.15 | 18.53 | 22.83 |
+| 2017–18 | 19.23 | 33.53 | 46.18 | 57.58 |
+
+Note: raw Google AMM mobility is not public; the repository provides commute/gravity/radiation networks. This audit is not a complete reproduction of the Nature Communications AMM–PatchSim result.
+
+### Dante
+
+The LANL Dante repository contains a reduced demonstration `dat.Rdata` for 9 states and seasons 2013–2015. R, rjags and JAGS are not installed in the current environment, so Dante was audited but not executed. Full ILINet data requires CDC FluView Interactive export; no stable raw CSV API was verified.
+
+## 7. Validation
+
+- `python -m pytest`: **85 passed** (after benchmark additions).
+- Leakage tests: future truth mutation does not change history; embargo boundaries verified.
+- Scoring tests: hand-calculated WIS, 23-quantile WIS, relative WIS, coverage, paired block bootstrap.
+- Adapter tests: NPZ shapes, metadata, HHS static features, population, baseline values do not affect inputs/targets.
+
+## 8. Artifacts
+
+- `artifacts/flusight_benchmark/metrics.json`
+- `artifacts/flusight_benchmark/predictions.csv`
+- `artifacts/flusight_benchmark/predictions_no_pretrain.csv`
+- `artifacts/flusight_benchmark/benchmark_report.md`
+- `artifacts/flusight_benchmark/forecast.png`
+- `artifacts/amm_audit.json`
+- `artifacts/dante_audit.json`
+- `artifacts/owid_full_run/metrics/metrics.json`
+
+## 9. Limitations and next steps
+
+- FluSight has only two seasons; this is a time-forward within-season test, not a multi-season external validation.
+- Final revised truth is not a complete as-of archive; the 7-day delay and embargo reduce but do not eliminate revision leakage.
+- The model is currently worse than strong baselines. Suitable next steps are: persistence-anchored residuals, better trend/season features, multi-season training, hierarchical pooling, horizon-specific models, and proper probabilistic calibration.
+- Plant pest and animal disease benchmarks still need real longitudinal data and domain-specific baselines.

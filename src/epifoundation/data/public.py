@@ -47,9 +47,9 @@ def prepare_owid_sample(
     a calibrated clinical forecast.
     """
     frame = pd.read_csv(csv_path, parse_dates=["date"])
-    location_col = "location" if "location" in frame.columns else "location_name"
+    location_col = "location" if "location" in frame.columns else ("country" if "country" in frame.columns else "location_name")
     if location_col not in frame.columns:
-        raise ValueError("Expected an OWID location or location_name column.")
+        raise ValueError("Expected an OWID location, country, or location_name column.")
     if countries is None:
         countries = [
             "United States",
@@ -68,38 +68,48 @@ def prepare_owid_sample(
     frame = frame[frame[location_col].isin(countries) & (frame["date"] >= start) & (frame["date"] <= end)].copy()
     frame = frame.sort_values([location_col, "date"])
 
-    full_schema = "new_cases_smoothed_per_million" in frame.columns
+    full_schema = "new_cases_per_million" in frame.columns or "new_cases_smoothed_per_million" in frame.columns
     weekly = []
     for country, group in frame.groupby(location_col):
         group = group.set_index("date")
         if full_schema:
-            group = group.resample("W-SUN").mean(numeric_only=True)
+            source_col = "new_cases_per_million" if "new_cases_per_million" in group.columns else "new_cases_smoothed_per_million"
+            aggregated = group.resample("W-SUN").mean(numeric_only=True)
+            # Daily per-million values are summed to obtain weekly cases per
+            # million, then converted to weekly cases per 10,000 below.
+            aggregated["weekly_cases_per_million"] = group[source_col].resample("W-SUN").sum()
+            aggregated["weekly_cases_per_1000"] = aggregated["weekly_cases_per_million"] / 100.0
+            aggregated["new_tests_smoothed_7day_avg_per_thousand"] = group.get("new_tests", pd.Series(index=group.index, dtype=float)).resample("W-SUN").sum() / 1000.0
+            aggregated["hosp_patients_per_million"] = group.get("hosp_patients", pd.Series(index=group.index, dtype=float)).resample("W-SUN").mean()
+            aggregated["vaccination_feature"] = np.log1p(group.get("people_vaccinated", pd.Series(index=group.index, dtype=float)).resample("W-SUN").mean())
         else:
             aggregation = {name: "sum" for name in ["new_cases", "new_tests"] if name in group.columns}
             aggregation.update({name: "mean" for name in ["hosp_patients", "people_vaccinated"] if name in group.columns})
-            group = group.resample("W-SUN").agg(aggregation)
-            group["new_cases_smoothed_per_million"] = group.get("new_cases", 0.0) / 1000.0
-            group["new_tests_smoothed_7day_avg_per_thousand"] = group.get("new_tests", 0.0) / 1000.0
-            group["hosp_patients_per_million"] = group.get("hosp_patients", 0.0)
-            vaccinated = group.get("people_vaccinated", 0.0)
-            group["people_vaccinated_per_hundred"] = vaccinated / max(float(vaccinated.max()), 1.0) * 100.0
-            group["stringency_index"] = 0.0
-            group["population_density"] = 0.0
-        group = group.reset_index()
-        group["location"] = country
-        weekly.append(group)
+            aggregated = group.resample("W-SUN").agg(aggregation)
+            aggregated["weekly_cases_per_1000"] = aggregated.get("new_cases", 0.0) / 1000.0
+            aggregated["weekly_cases_per_million"] = aggregated["weekly_cases_per_1000"] * 1000.0
+            aggregated["vaccination_feature"] = np.log1p(aggregated.get("people_vaccinated", 0.0))
+            aggregated["new_tests_smoothed_7day_avg_per_thousand"] = aggregated.get("new_tests", 0.0) / 1000.0
+            aggregated["hosp_patients_per_million"] = aggregated.get("hosp_patients", 0.0)
+            aggregated["stringency_index"] = 0.0
+            aggregated["population_density"] = 0.0
+        aggregated = aggregated.reset_index()
+        aggregated["location"] = country
+        weekly.append(aggregated)
     weekly = pd.concat(weekly, ignore_index=True)
 
     value_columns = [
-        "new_cases_smoothed_per_million",
+        "weekly_cases_per_1000",
         "new_tests_smoothed_7day_avg_per_thousand",
         "hosp_patients_per_million",
-        "people_vaccinated_per_hundred",
+        "vaccination_feature",
         "stringency_index",
         "population_density",
     ]
-    weekly[value_columns] = weekly[value_columns].interpolate(limit_direction="both").fillna(0.0)
-    target_divisor = 100.0 if full_schema else 1.0
+    # Keep missing values explicit here.  Each forecast window below is
+    # forward-filled independently using only observations available at its
+    # origin; backward interpolation would leak future information.
+    weekly[value_columns] = weekly[value_columns].replace([np.inf, -np.inf], np.nan)
 
     samples = []
     sample_as_of = []
@@ -108,13 +118,21 @@ def prepare_owid_sample(
     country_series = []
     for country in countries:
         group = weekly[weekly["location"] == country].set_index("date")
-        series = group[value_columns].reindex(all_dates).interpolate(limit_direction="both").fillna(0.0)
+        series = group[value_columns].reindex(all_dates)
         country_series.append(series.to_numpy(dtype=np.float32))
     values = np.stack(country_series, axis=1)  # [weeks, regions, values]
 
     for end_idx in range(history_len, len(values) - horizon + 1, 1):
-        window = values[end_idx - history_len : end_idx + horizon]
-        target = np.maximum(window[..., 0] / target_divisor, 0.0)
+        raw_window = values[end_idx - history_len : end_idx + horizon]
+        # Forward fill is applied separately to each forecast window and can
+        # only use values at or before that window's origin.
+        filled = pd.DataFrame(raw_window.reshape(-1, len(value_columns))).ffill().fillna(0.0).to_numpy(dtype=np.float32)
+        filled = filled.reshape(raw_window.shape)
+        missing_target = np.isnan(raw_window[..., 0]).astype(np.float32)
+        if np.isnan(raw_window[history_len:, ..., 0]).any():
+            continue
+        window = filled
+        target = np.maximum(window[..., 0], 0.0)
         tests = np.maximum(window[..., 1], 0.0)
         hospital = np.maximum(window[..., 2], 0.0)
         vaccinated = np.maximum(window[..., 3], 0.0)
@@ -139,7 +157,7 @@ def prepare_owid_sample(
                 vaccinated[:history_len],
                 stringency[:history_len],
                 density[:history_len],
-                np.zeros((history_len, n_regions), dtype=np.float32),
+                missing_target[:history_len],
                 control[:history_len].mean(axis=-1),
             ],
             axis=-1,
@@ -169,6 +187,7 @@ def prepare_owid_sample(
     target_unit = "cases_per_10000_per_week" if full_schema else "cases_per_1000_per_week"
     warning_messages = [
         "future_interventions repeat the last observed historical control vector; future observed interventions are not used.",
+        "History covariates are forward-filled within each forecast window; backward interpolation is prohibited.",
         "Public data has no observed counterfactual labels; counterfactual_target is a zero placeholder and counterfactual loss must remain disabled.",
     ]
     dataset.update(

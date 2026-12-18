@@ -1,0 +1,270 @@
+{
+  "model_id": "epimech-fm",
+  "model_version": "0.1.0",
+  "schema_id": "epimech.tensor.v1",
+  "target_unit": "cases_per_10000_per_week",
+  "feature_names": [
+    "observed_burden",
+    "tests",
+    "hospital",
+    "vaccinated",
+    "stringency",
+    "log_density",
+    "reserved",
+    "control_burden"
+  ],
+  "region_names": [
+    "United States",
+    "India",
+    "Brazil",
+    "Germany",
+    "France",
+    "Japan",
+    "South Africa",
+    "Australia",
+    "Canada",
+    "Italy",
+    "Spain",
+    "Mexico"
+  ],
+  "domains": [
+    0,
+    0,
+    0,
+    0,
+    0,
+    0,
+    0,
+    0,
+    0,
+    0,
+    0,
+    0
+  ],
+  "intervention_names": [
+    [
+      "stringency",
+      "vaccination",
+      "testing",
+      "hospital_load",
+      "reserved_1",
+      "reserved_2"
+    ],
+    [
+      "stringency",
+      "vaccination",
+      "testing",
+      "hospital_load",
+      "reserved_1",
+      "reserved_2"
+    ],
+    [
+      "stringency",
+      "vaccination",
+      "testing",
+      "hospital_load",
+      "reserved_1",
+      "reserved_2"
+    ],
+    [
+      "stringency",
+      "vaccination",
+      "testing",
+      "hospital_load",
+      "reserved_1",
+      "reserved_2"
+    ],
+    [
+      "stringency",
+      "vaccination",
+      "testing",
+      "hospital_load",
+      "reserved_1",
+      "reserved_2"
+    ],
+    [
+      "stringency",
+      "vaccination",
+      "testing",
+      "hospital_load",
+      "reserved_1",
+      "reserved_2"
+    ],
+    [
+      "stringency",
+      "vaccination",
+      "testing",
+      "hospital_load",
+      "reserved_1",
+      "reserved_2"
+    ],
+    [
+      "stringency",
+      "vaccination",
+      "testing",
+      "hospital_load",
+      "reserved_1",
+      "reserved_2"
+    ],
+    [
+      "stringency",
+      "vaccination",
+      "testing",
+      "hospital_load",
+      "reserved_1",
+      "reserved_2"
+    ],
+    [
+      "stringency",
+      "vaccination",
+      "testing",
+      "hospital_load",
+      "reserved_1",
+      "reserved_2"
+    ],
+    [
+      "stringency",
+      "vaccination",
+      "testing",
+      "hospital_load",
+      "reserved_1",
+      "reserved_2"
+    ],
+    [
+      "stringency",
+      "vaccination",
+      "testing",
+      "hospital_load",
+      "reserved_1",
+      "reserved_2"
+    ]
+  ],
+  "data_path": "artifacts/owid_full_sample.npz",
+  "data_hash": "e6d5bdc1e526b0d7d9728a88d03ef17adad94ad1c333713470d1ec0c701c7da3",
+  "data_as_of": "2023-01-01",
+  "data_as_of_source": "dataset_metadata",
+  "split_method": "time",
+  "warnings": [
+    "future_interventions repeat the last observed historical control vector; future observed interventions are not used.",
+    "History covariates are forward-filled within each forecast window; backward interpolation is prohibited.",
+    "Public data has no observed counterfactual labels; counterfactual_target is a zero placeholder and counterfactual loss must remain disabled."
+  ],
+  "best_epoch": 14,
+  "best_val_loss": 0.34052443504333496,
+  "pretrain_history": [
+    1.0319758758825415,
+    0.8859953179078943,
+    0.9042375824030708,
+    0.878571629524231,
+    0.8618157996850855,
+    0.8849225009188932,
+    0.8952919875874239,
+    0.8080861778820262
+  ],
+  "fine_tune_history": [
+    {
+      "epoch": 1,
+      "train_loss": 0.42242251073612885,
+      "val_loss": 0.4421226978302002
+    },
+    {
+      "epoch": 2,
+      "train_loss": 0.39792677672470317,
+      "val_loss": 0.4304523468017578
+    },
+    {
+      "epoch": 3,
+      "train_loss": 0.3929903954267502,
+      "val_loss": 0.4252256155014038
+    },
+    {
+      "epoch": 4,
+      "train_loss": 0.39087267526808905,
+      "val_loss": 0.4214652180671692
+    },
+    {
+      "epoch": 5,
+      "train_loss": 0.38943303507917065,
+      "val_loss": 0.4170377850532532
+    },
+    {
+      "epoch": 6,
+      "train_loss": 0.3877701439401683,
+      "val_loss": 0.4123024046421051
+    },
+    {
+      "epoch": 7,
+      "train_loss": 0.38567371929393096,
+      "val_loss": 0.4060448706150055
+    },
+    {
+      "epoch": 8,
+      "train_loss": 0.38236727784661684,
+      "val_loss": 0.3962101936340332
+    },
+    {
+      "epoch": 9,
+      "train_loss": 0.3781169652938843,
+      "val_loss": 0.38422447443008423
+    },
+    {
+      "epoch": 10,
+      "train_loss": 0.3718874489559847,
+      "val_loss": 0.36945828795433044
+    },
+    {
+      "epoch": 11,
+      "train_loss": 0.36452660643879103,
+      "val_loss": 0.3564315736293793
+    },
+    {
+      "epoch": 12,
+      "train_loss": 0.35618963530834985,
+      "val_loss": 0.3477535843849182
+    },
+    {
+      "epoch": 13,
+      "train_loss": 0.35034115020843115,
+      "val_loss": 0.3417811095714569
+    },
+    {
+      "epoch": 14,
+      "train_loss": 0.346202040419859,
+      "val_loss": 0.34052443504333496
+    },
+    {
+      "epoch": 15,
+      "train_loss": 0.3422704479273628,
+      "val_loss": 0.34406760334968567
+    },
+    {
+      "epoch": 16,
+      "train_loss": 0.3398674919324763,
+      "val_loss": 0.343734472990036
+    },
+    {
+      "epoch": 17,
+      "train_loss": 0.33856909590608936,
+      "val_loss": 0.34203314781188965
+    },
+    {
+      "epoch": 18,
+      "train_loss": 0.33647267257466035,
+      "val_loss": 0.34167057275772095
+    },
+    {
+      "epoch": 19,
+      "train_loss": 0.33613540845758777,
+      "val_loss": 0.3413706421852112
+    },
+    {
+      "epoch": 20,
+      "train_loss": 0.33571935138281656,
+      "val_loss": 0.3414185047149658
+    }
+  ],
+  "conformal_q": 68.56302642822266,
+  "device": "cuda",
+  "torch_version": "2.12.0+cu130",
+  "python_version": "3.14.5"
+}

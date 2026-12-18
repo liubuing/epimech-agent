@@ -151,3 +151,11 @@ Agent 化采用“确定性后端 + 可选小型 LLM + 白名单工具 + 版本�
 - ProMED 无官方 API，版权归 ISID，不默认自动抓取；
 - FAO/FAOSTAT 需确认账号与授权；
 - GLEAM 作为离线模型组件，不作为实时数据源。
+
+## 8. 已下载并考核的数据
+
+- FluSight 2021–22/2022–23：Zenodo DOI `10.5281/zenodo.12686773`，CC BY 4.0，已用于主真实考核；
+- OWID COVID compact：<https://catalog.ourworldindata.org/garden/covid/latest/compact/compact.csv>，已修复时间泄漏并用于补充压力测试；
+- AMM-FluForecasting：<https://github.com/NSSAC/AMMFluForecasting>，MIT，已审计 NJ 监测数据并计算 persistence 基线；
+- Dante：<https://github.com/lanl/Dante>，BSD-3-Clause，已审计 `dat.Rdata`；环境缺少 R/JAGS，未执行模型。
+

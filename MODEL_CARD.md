@@ -146,8 +146,22 @@ EpiMech-Agent 通过白名单工具调用模型、数据连接器、证据库和
 
 ## Agent 验证
 
-- `python -m pytest`：66 passed；
+- `python -m pytest`：85 passed；
 - 人类传染病治理任务：8 个方案卡、8 个证据 ID、8 项审批要求；
 - 植物害虫生物防治任务：6 个生物治理方案卡；
 - 危险请求：被安全闸拒绝；
 - 本地 API：`POST /agent/run` 返回 `advisory_only` 报告。
+
+## 公开数据真实考核
+
+FluSight 2021–22/2022–23 论文固定版本，53 个州/DC/PR/VI 地点，23 个分位数，1–4 周预测，独立校准与时间外测试：
+
+- EpiMech-FM：WIS 34.13，MAE 30.35，90% 覆盖 0.969；
+- 无预训练消融：WIS 36.09，MAE 32.75；
+- 官方 FluSight baseline：WIS 31.35，MAE 7.38；
+- 简单 persistence：WIS 8.73，MAE 8.73；
+- 配对 relative WIS：1.089，**模型尚未超过强基线**。
+
+该负结果已记录在 `BENCHMARK.md`，不将合成数据指标或 Agent 指标包装成真实世界效果。
+
+OWID 补充压力测试：MAE 17.44，持续性 17.58，WAPE 99.4%，仅作为弱跨疾病压力测试。
