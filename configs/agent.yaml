@@ -13,6 +13,13 @@ model:
   device: cpu
   trusted: false
 
+hybrid:
+  default_checkpoint: artifacts/flusight_benchmark/checkpoints/epimech_fm.pt
+  metrics_paths:
+    flusight: artifacts/flusight_hybrid_dual/metrics.json
+    delphi_2023: artifacts/delphi_2023_hybrid_dual/metrics.json
+    delphi_2024: artifacts/delphi_decline_hybrid_dual/metrics.json
+
 data:
   default_path: artifacts/demo_data.npz
   default_source: local

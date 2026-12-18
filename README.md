@@ -36,6 +36,16 @@ python scripts/sync_agent_data.py \
 
 完整架构、SDK、连接器、可靠性闭环和安全边界见 [AGENT_GUIDE.md](AGENT_GUIDE.md)。
 
+## MCP 智能体
+
+Agent 已注册 13 个自有工具，并暴露为 MCP Server：
+
+```bash
+python scripts/run_mcp_server.py --config configs/agent.yaml --transport stdio
+```
+
+客户端配置见 `configs/mcp.json`。支持工具发现、直接工具调用、受治理任务执行，以及 WIS 最优/覆盖优先双模式 hybrid 查询。
+
 ## 公开数据与真实考核
 
 已完成 FluSight 2021–22/2022–23 论文固定版本的真实时间外考核，以及 OWID 跨数据集压力测试。
@@ -243,7 +253,7 @@ artifacts/               模型、指标、预测、Agent 任务与报告
 python -m pytest
 ```
 
-当前结果：**96 passed**。覆盖模型、API、连接器、证据、记忆、工具权限、任务规划、治理安全闸、FluSight/Delphi 适配、WIS 评分、锚点解码、集成权重、hybrid 残差分位数、Regime KNN、蒸馏损失、自适应覆盖权重、校准集区间缩放和时间泄漏测试。
+当前结果：**98 passed**。覆盖模型、API、连接器、证据、记忆、工具权限、任务规划、治理安全闸、FluSight/Delphi 适配、WIS 评分、锚点解码、集成权重、hybrid 残差分位数、Regime KNN、蒸馏损失、自适应覆盖权重、校准集区间缩放、Agent 工具和 MCP 集成。
 
 ---
 

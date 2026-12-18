@@ -80,6 +80,18 @@ def build_plan(request: TaskRequest) -> TaskPlan:
                     risk_level=RiskLevel.MEDIUM,
                 )
             )
+        steps.append(
+            PlanStep(
+                "hybrid_compare",
+                "epi.hybrid_compare",
+                {
+                    "dataset": request.metadata.get("hybrid_dataset", "flusight"),
+                    "risk_level": request.metadata.get("risk_level", "medium"),
+                },
+                depends_on=["forecast"],
+                risk_level=RiskLevel.LOW,
+            )
+        )
 
     if intent == Intent.BIO_CONTROL or domain == Domain.PLANT:
         steps.append(

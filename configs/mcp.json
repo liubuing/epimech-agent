@@ -1,0 +1,14 @@
+{
+  "mcpServers": {
+    "epimech-agent": {
+      "command": "python",
+      "args": [
+        "scripts/run_mcp_server.py",
+        "--config",
+        "configs/agent.yaml",
+        "--transport",
+        "stdio"
+      ]
+    }
+  }
+}

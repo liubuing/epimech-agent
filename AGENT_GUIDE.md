@@ -251,10 +251,31 @@ agent = EpiMechAgent(permissions=["approve:intervention"])
 
 即使获得工具权限，输出仍只用于情景比较，不构成执行授权。
 
-## 9. 验证
+## 9. Agent 自有工具与 MCP
+
+Agent 当前注册 13 个白名单工具，覆盖数据、证据、模型预测、反事实、归因、干预优化、hybrid 双模式、评估、生物治理、治理报告和安全评估。
+
+MCP Server 位于 `src/epifoundation/agent/mcp_server.py`，提供：
+
+- `epimech_status`：状态与工具数量；
+- `epimech_list_tools`：工具 schema、权限和风险等级；
+- `epimech_call_tool`：调用任意白名单工具；
+- `epimech_run_task`：运行受治理的多步骤任务；
+- `epimech_hybrid_compare`：返回 WIS 最优与覆盖优先模式；
+- `epimech_data_status`、`epimech_evidence_search`、`epimech_forecast`：常用快捷工具。
+
+启动 stdio MCP：
+
+```bash
+python scripts/run_mcp_server.py --config configs/agent.yaml --transport stdio
+```
+
+MCP 客户端配置示例见 `configs/mcp.json`。高风险工具仍受权限闸控制，默认不授予 `approve:intervention`。
+
+## 10. 验证
 
 ```bash
 python -m pytest
 ```
 
-当前结果：**96 passed**。覆盖模型、API、连接器、证据、记忆、工具权限、任务规划、治理安全闸、FluSight/Delphi 适配、WIS 评分、锚点解码、集成权重、hybrid 残差分位数、Regime KNN、蒸馏损失、自适应覆盖权重、校准集区间缩放和时间泄漏测试。
+当前结果：**98 passed**。覆盖模型、API、连接器、证据、记忆、工具权限、任务规划、治理安全闸、FluSight/Delphi 适配、WIS 评分、锚点解码、集成权重、hybrid 残差分位数、Regime KNN、蒸馏损失、自适应覆盖权重、校准集区间缩放、Agent 工具和 MCP 集成。

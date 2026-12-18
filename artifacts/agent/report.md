@@ -95,9 +95,10 @@
 
 ## 6. 验证
 
-- `python -m pytest`：**66 passed**；
-- 覆盖模型、API、连接器、证据、记忆、工具权限、任务规划、治理安全闸和 Agent API；
+- `python -m pytest`：**98 passed**；
+- 覆盖模型、API、连接器、证据、记忆、工具权限、任务规划、治理安全闸、hybrid 双模式、MCP 工具发现与调用；
 - `POST /agent/run` 实时验证：HTTP 200，8 个选项、8 个证据 ID、`advisory_only`；
+- MCP stdio 联调通过：8 个 MCP 工具、13 个 Agent 自有工具，Delphi 2024 高风险任务正确返回覆盖优先模式；
 - 本地服务：<http://127.0.0.1:8000/>。
 
 ## 7. 限制

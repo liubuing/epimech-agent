@@ -33,6 +33,11 @@ class EpiMechAgent:
         self.permissions = set(permissions or agent_config.get("permissions", []))
         self.permissions.update({"evidence:read", "model:infer"})
         self.device = device or self.config.get("model", {}).get("device", "cpu")
+        self.hybrid_metrics_paths = self.config.get("hybrid", {}).get("metrics_paths", {})
+        self.default_checkpoint = self.config.get("hybrid", {}).get(
+            "default_checkpoint",
+            self.config.get("model", {}).get("checkpoint", "artifacts/checkpoints/best.pt"),
+        )
 
         from .memory import MemoryStore
 
@@ -170,6 +175,8 @@ class EpiMechAgent:
                 "bio_engine": self.bio_engine,
                 "safety_gate": self.safety_gate,
                 "results": {},
+                "hybrid_metrics_paths": self.hybrid_metrics_paths,
+                "default_checkpoint": self.default_checkpoint,
                 "conformal_q": float(getattr(self.model_service, "conformal_q", 0.0)) if self.model_service else 0.0,
             },
         )
@@ -254,6 +261,55 @@ class EpiMechAgent:
         }
         self._complete(task_id, result["status"], result)
         return result
+
+    def list_tools(self) -> list[dict]:
+        return [
+            {
+                "name": spec.name,
+                "description": spec.description,
+                "input_schema": spec.input_schema,
+                "output_schema": spec.output_schema,
+                "risk_level": spec.risk_level.value,
+                "side_effect": spec.side_effect.value,
+                "required_permission": spec.required_permission,
+                "tags": list(spec.tags),
+            }
+            for spec in self.registry.list()
+        ]
+
+    def call_tool(self, name: str, arguments: dict, task_text: str | None = None, data_path: str | None = None) -> dict:
+        task_id = uuid.uuid4().hex
+        context = AgentContext(
+            task_id=task_id,
+            permissions=set(self.permissions),
+            memory=self.memory,
+            evidence_store=self.evidence_store,
+            connector_registry=self.connector_registry,
+            model_service=self.model_service,
+            metadata={
+                "task_text": task_text or f"Direct tool call: {name}",
+                "default_data_path": data_path or self.config.get("data", {}).get("default_path"),
+                "output_dir": str(self.output_dir),
+                "governance_engine": self.governance_engine,
+                "bio_engine": self.bio_engine,
+                "safety_gate": self.safety_gate,
+                "results": {},
+                "hybrid_metrics_paths": self.hybrid_metrics_paths,
+                "default_checkpoint": self.default_checkpoint,
+                "conformal_q": float(getattr(self.model_service, "conformal_q", 0.0)) if self.model_service else 0.0,
+            },
+        )
+        try:
+            self.memory.create_task(task_id=task_id, text=context.metadata["task_text"], domain="general", intent="tool_call")
+        except Exception:
+            pass
+        result = self.registry.execute(name, arguments, context)
+        try:
+            self.memory.record_step(task_id=task_id, step_id="direct_call", tool_name=name, status=result.status.value, result=result.to_dict())
+            self.memory.complete_task(task_id=task_id, status=result.status.value, result=result.to_dict())
+        except Exception:
+            pass
+        return result.to_dict()
 
     def _complete(self, task_id: str, status: str, result: dict) -> None:
         try:

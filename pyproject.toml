@@ -27,6 +27,7 @@ dependencies = [
 [project.optional-dependencies]
 dev = ["pytest>=8.0", "ruff>=0.6"]
 public = ["datasets>=2.19"]
+mcp = ["mcp>=1.0"]
 
 [project.scripts]
 epimech-train = "epifoundation.train:main"

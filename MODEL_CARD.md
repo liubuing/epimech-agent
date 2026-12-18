@@ -146,7 +146,9 @@ EpiMech-Agent 通过白名单工具调用模型、数据连接器、证据库和
 
 ## Agent 验证
 
-- `python -m pytest`：96 passed；
+- `python -m pytest`：98 passed；
+- Agent 注册 13 个自有工具，MCP Server 暴露工具发现、直接调用和受治理任务执行；
+- MCP stdio 联调通过：工具发现、状态查询和 Delphi 2024 高风险覆盖优先模式调用成功；
 - 人类传染病治理任务：8 个方案卡、8 个证据 ID、8 项审批要求；
 - 植物害虫生物防治任务：6 个生物治理方案卡；
 - 危险请求：被安全闸拒绝；

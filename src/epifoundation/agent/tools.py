@@ -290,6 +290,58 @@ def handle_risk_assess(arguments: dict, context: AgentContext) -> ToolResult:
     return ToolResult(status=ToolStatus.SUCCESS if allowed else ToolStatus.REJECTED, data={"allowed": allowed, "reason": reason}, error=None if allowed else reason)
 
 
+def handle_hybrid_compare(arguments: dict, context: AgentContext) -> ToolResult:
+    dataset_key = arguments.get("dataset", "flusight")
+    risk_level = arguments.get("risk_level", "medium")
+    paths = context.metadata.get("hybrid_metrics_paths", {})
+    if dataset_key not in paths:
+        return ToolResult(status=ToolStatus.ERROR, error=f"Unknown hybrid dataset: {dataset_key}")
+    path = Path(paths[dataset_key])
+    if not path.exists():
+        return ToolResult(status=ToolStatus.ERROR, error=f"Hybrid metrics not found: {path}")
+    metrics = json.loads(path.read_text(encoding="utf-8"))
+    modes = metrics.get("modes", {})
+    recommended = "coverage_prioritized" if risk_level in {"high", "critical"} else "wis_optimal"
+    return ToolResult(
+        status=ToolStatus.SUCCESS,
+        data={
+            "dataset": dataset_key,
+            "risk_level": risk_level,
+            "recommended_mode": recommended,
+            "recommendation_reason": "High-risk tasks prioritize interval coverage; other tasks prioritize WIS.",
+            "modes": modes,
+            "metrics_path": str(path),
+        },
+        warnings=["Both modes are model outputs; review coverage and WIS together before decisions."],
+    )
+
+
+def handle_hybrid_benchmark(arguments: dict, context: AgentContext) -> ToolResult:
+    from ..benchmark.hybrid import run_hybrid_benchmark
+
+    data_path = arguments.get("data_path") or _default_data_path(context)
+    checkpoint_path = arguments.get("checkpoint") or context.metadata.get("default_checkpoint")
+    if not checkpoint_path:
+        return ToolResult(status=ToolStatus.ERROR, error="No checkpoint path was provided.")
+    output_dir = Path(arguments.get("output_dir") or (Path(context.metadata.get("output_dir", "artifacts/agent")) / context.task_id / "hybrid"))
+    result = run_hybrid_benchmark(
+        data_path,
+        checkpoint_path,
+        output_dir,
+        device_value=arguments.get("device", "auto"),
+        baseline_dir=arguments.get("baseline_dir"),
+        dual_mode=bool(arguments.get("dual_mode", True)),
+        calibration_coverage_weight=float(arguments.get("calibration_coverage_weight", 300.0)),
+    )
+    return ToolResult(
+        status=ToolStatus.SUCCESS,
+        data=result,
+        data_version=_sha256_file(data_path)[:12],
+        artifact_refs=[str(output_dir / "metrics.json"), str(output_dir / "benchmark_report.md")],
+        warnings=["Hybrid benchmark outputs are research evidence, not operational authorization."],
+    )
+
+
 def build_default_tools() -> list[ToolSpec]:
     return [
         ToolSpec(
@@ -373,6 +425,28 @@ def build_default_tools() -> list[ToolSpec]:
             required_permission="approve:intervention",
             timeout_seconds=120,
             tags=("model", "scenario", "high_risk"),
+        ),
+        ToolSpec(
+            "epi.hybrid_compare",
+            "Return WIS-optimal and coverage-prioritized hybrid modes with a risk-based recommendation.",
+            {"type": "object", "properties": {"dataset": {"type": "string", "enum": ["flusight", "delphi_2023", "delphi_2024"]}, "risk_level": {"type": "string", "enum": ["low", "medium", "high", "critical"]}}, "additionalProperties": False},
+            {"type": "object"},
+            handle_hybrid_compare,
+            risk_level=RiskLevel.LOW,
+            side_effect=SideEffect.READ,
+            tags=("model", "hybrid", "decision_support"),
+        ),
+        ToolSpec(
+            "epi.hybrid_benchmark",
+            "Run the dual-mode distributional persistence hybrid benchmark and export auditable artifacts.",
+            {"type": "object", "properties": {"data_path": {"type": ["string", "null"]}, "checkpoint": {"type": ["string", "null"]}, "output_dir": {"type": ["string", "null"]}, "baseline_dir": {"type": ["string", "null"]}, "device": {"type": "string"}, "dual_mode": {"type": "boolean"}, "calibration_coverage_weight": {"type": "number", "minimum": 0}}, "additionalProperties": True},
+            {"type": "object"},
+            handle_hybrid_benchmark,
+            risk_level=RiskLevel.MEDIUM,
+            side_effect=SideEffect.WRITE,
+            required_permission="model:evaluate",
+            timeout_seconds=600,
+            tags=("model", "hybrid", "evaluation"),
         ),
         ToolSpec(
             "evaluation.backtest",
