@@ -147,7 +147,18 @@ On Delphi, validation selects pure persistence with ratio-quantile uncertainty. 
 
 Artifacts: `artifacts/flusight_hybrid/` and `artifacts/delphi_hybrid/`.
 
-## 7. OWID cross-dataset supplementary run
+## 7. Regime-conditioned KNN uncertainty
+
+An experimental nonparametric uncertainty model was implemented to address regime shift directly. It represents each state by recent log incidence level, four-week trend, season sin/cos, and log population, then estimates residual quantiles from the nearest validation/calibration states. Residual mode and neighborhood size are selected by leave-one-forecast-window-out validation.
+
+| Dataset | Selected mode / neighbors | Test WIS | MAE | Coverage 90% | Coverage 95% |
+|---|---|---:|---:|---:|---:|
+| FluSight | rate / 50 | 55.10 | 43.63 | 0.584 | 0.664 |
+| Delphi | rate / 50 | 158.20 | 153.56 | 0.591 | 0.683 |
+
+The KNN regime model is worse than both the distributional persistence hybrid and persistence. With only 17 pool windows, local neighborhoods are too sparse and the leave-one-window-out validation objective does not transfer to the test regime. It is retained as a reproducible negative result, not a default model.
+
+## 8. OWID cross-dataset supplementary run
 
 Public compact OWID data were converted to weekly cases per 10,000 for 12 countries, with 52 weeks history and 8 weeks horizon, and trained with time-order split after fixing backward interpolation and future-control leakage.
 
@@ -180,7 +191,7 @@ The LANL Dante repository contains a reduced demonstration `dat.Rdata` for 9 sta
 
 ## 7. Validation
 
-- `python -m pytest`: **91 passed** (after benchmark additions).
+- `python -m pytest`: **92 passed** (after benchmark additions).
 - Leakage tests: future truth mutation does not change history; embargo boundaries verified.
 - Scoring tests: hand-calculated WIS, 23-quantile WIS, relative WIS, coverage, paired block bootstrap.
 - Adapter tests: NPZ shapes, metadata, HHS static features, population, baseline values do not affect inputs/targets.
@@ -198,6 +209,8 @@ The LANL Dante repository contains a reduced demonstration `dat.Rdata` for 9 sta
 - `artifacts/delphi_benchmark/metrics.json`
 - `artifacts/flusight_hybrid/metrics.json`
 - `artifacts/delphi_hybrid/metrics.json`
+- `artifacts/flusight_regime_knn/metrics.json`
+- `artifacts/delphi_regime_knn/metrics.json`
 - `artifacts/amm_audit.json`
 - `artifacts/dante_audit.json`
 - `artifacts/owid_full_run/metrics/metrics.json`
