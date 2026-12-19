@@ -249,6 +249,17 @@ class EpiMechAgent:
             ).to_dict()
             report["warnings"].extend(warnings)
 
+        governance_approvals = self.approval_store.create_requests_from_report(
+            report,
+            task_id=task_id,
+            domain=domain.value,
+            risk_level=request.metadata.get("risk_level", "high"),
+        )
+        if governance_approvals:
+            report.setdefault("approval_requirements", []).append(
+                "High-risk governance options were submitted to the human approval workflow; no action is authorized by this report."
+            )
+
         narrative = None
         if self.llm.available:
             try:
@@ -256,9 +267,10 @@ class EpiMechAgent:
             except Exception as exc:
                 warnings.append(f"LLM narration unavailable: {exc}")
 
+        needs_approval = bool(approvals or governance_approvals)
         result = {
             "task_id": task_id,
-            "status": "completed_with_approvals" if approvals else "completed",
+            "status": "completed_with_approvals" if needs_approval else "completed",
             "domain": domain.value,
             "intent": intent.value,
             "plan": {
@@ -269,6 +281,13 @@ class EpiMechAgent:
             "report": report,
             "narrative": narrative,
             "approvals": approvals,
+            "governance_approvals": governance_approvals,
+            "approval_summary": {
+                "total": len(governance_approvals),
+                "pending": sum(1 for item in governance_approvals if item["status"] == "pending"),
+                "approved": sum(1 for item in governance_approvals if item["status"] == "approved"),
+                "rejected": sum(1 for item in governance_approvals if item["status"] == "rejected"),
+            },
             "warnings": warnings,
             "tool_results": {name: value.to_dict() for name, value in context.metadata["results"].items()},
         }

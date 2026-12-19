@@ -269,6 +269,15 @@ MCP Server 位于 `src/epifoundation/agent/mcp_server.py`，提供 15 个 MCP �
 
 审批流使用 SQLite 保存请求、角色、决策、评论和状态。只有所有必需角色批准后，请求才变为 `approved`；任何拒绝都会使请求变为 `rejected`。审批通过不会自动执行采购、发布、施药、隔离、接种或治疗。
 
+治理任务会自动读取最终报告中的高风险选项，按领域创建审批请求：
+
+- 人类：领域负责人、临床负责人、生物安全、法务；
+- 动物：兽医负责人、生物安全、法务；
+- 植物：植保负责人、生物安全、法务、田间试验负责人；
+- 通用：领域负责人、生物安全、法务。
+
+结果中新增 `governance_approvals` 和 `approval_summary`；存在待审批项时任务状态为 `completed_with_approvals`。
+
 启动 stdio MCP：
 
 ```bash
@@ -283,4 +292,4 @@ MCP 客户端配置示例见 `configs/mcp.json`。高风险工具仍受权限闸
 python -m pytest
 ```
 
-当前结果：**100 passed**。覆盖模型、API、连接器、证据、记忆、工具权限、任务规划、治理安全闸、FluSight/Delphi 适配、WIS 评分、锚点解码、集成权重、hybrid 残差分位数、Regime KNN、蒸馏损失、自适应覆盖权重、校准集区间缩放、领域工具、审批流和 MCP 集成。
+当前结果：**102 passed**。覆盖模型、API、连接器、证据、记忆、工具权限、任务规划、治理安全闸、FluSight/Delphi 适配、WIS 评分、锚点解码、集成权重、hybrid 残差分位数、Regime KNN、蒸馏损失、自适应覆盖权重、校准集区间缩放、领域工具、审批编排和 MCP 集成。

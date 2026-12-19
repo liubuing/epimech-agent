@@ -79,6 +79,43 @@ class ApprovalStore:
             )
         return self.get_request(request_id)
 
+    def create_requests_from_report(
+        self,
+        report: dict[str, Any],
+        task_id: str,
+        domain: str,
+        risk_level: str = "high",
+    ) -> list[dict[str, Any]]:
+        if report.get("safety_status") not in {"advisory_only", "rejected"}:
+            return []
+        role_sets = {
+            "human": ["domain_lead", "clinical_lead", "biosafety", "legal"],
+            "animal": ["veterinary_lead", "biosafety", "legal"],
+            "plant": ["plant_protection_lead", "biosafety", "legal", "field_trial_lead"],
+            "general": ["domain_lead", "biosafety", "legal"],
+        }
+        required_roles = role_sets.get(domain, role_sets["general"])
+        requests = []
+        for option in report.get("options", []):
+            if not option.get("approval_required", False):
+                continue
+            requests.append(
+                self.create_request(
+                    title=f"Review governance option: {option.get('title', option.get('option_id', 'unnamed'))}",
+                    domain=domain,
+                    risk_level=risk_level,
+                    required_roles=required_roles,
+                    payload={
+                        "report_summary": report.get("summary", ""),
+                        "option": option,
+                        "evidence_ids": report.get("evidence_ids", []),
+                        "report_warnings": report.get("warnings", []),
+                    },
+                    task_id=task_id,
+                )
+            )
+        return requests
+
     def get_request(self, request_id: str) -> dict[str, Any] | None:
         with self._lock:
             row = self._connection.execute("SELECT * FROM approval_requests WHERE id = ?", (request_id,)).fetchone()

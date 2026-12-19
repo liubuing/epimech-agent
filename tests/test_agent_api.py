@@ -20,7 +20,8 @@ def test_agent_api_route_returns_auditable_report():
         )
         assert response.status_code == 200
         payload = response.json()
-        assert payload["status"] == "completed"
+        assert payload["status"] == "completed_with_approvals"
+        assert payload["governance_approvals"]
         assert payload["report"]["safety_status"] == "advisory_only"
         assert payload["report"]["options"]
         assert payload["report"]["evidence_ids"]
